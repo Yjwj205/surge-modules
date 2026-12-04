@@ -1,0 +1,37 @@
+#!name=Fuck Telegram bad IPs（多目标合并）
+#!desc=把 Telegram 的垃圾 IP 映射到多个好 IP（.147 / .201 / .180），挑选规则见模块说明
+#!author=Repcz（原版）/ Yjwj205 / Minis
+#!homepage=https://github.com/Yjwj205/surge-modules
+#!category=网络
+#!arguments=ip1:91.108.56.147,ip2:91.108.56.201,ip3:91.108.56.180
+#!arguments-desc=三个候选目标 IP，[Host] 里按 "ip1,ip2,ip3" 一起写。文档只写明「域名→代理」路径是多地址随机取一个，IP→IP 这条路没写怎么挑；想只用某个 IP，把三个都填成同一个即可。
+
+# 原版：https://github.com/Repcz/Tool/raw/X/Surge/Module/Function/FKTG.sgmodule
+# 本模块把原版「每个坏 IP → .147,.201」扩成「每个坏 IP → 三个好 IP」。
+#
+# 多个目标时 Surge 怎么选，文档只写了一半：
+#   · 「域名命中 [Host] → 走代理」这条路径：多地址随机取一个
+#     （manual.nssurge.com/dns/local-dns-mapping.html，Use Local DNS Items for Proxied Requests 一节）
+#   · 本模块是「IP → IP」直连映射（Telegram 连的是 IP 字面量），文档没有描述这条路径怎么选，
+#     也找不到「并发择优 / 竞速」的开关。想确认实际行为，看 Surge 请求列表里 TG 的目的地址。
+#
+# 三个目标 IP 都在新加坡 DC5（AS62014 Telegram），实测 443 通、`GET /` 回 404 nginx。
+# 只用其中一个可在模块参数里把 ip1/ip2/ip3 填成同一个。
+#
+# use-local-host-item-for-proxy = true 等价于让代理连接也吃这份 IP 映射，
+# Telegram 走代理时必须开，否则映射会被绕过。
+
+[General]
+use-local-host-item-for-proxy = true
+
+[Host]
+# Fuck Telegram bad ips -> {{{ip1}}} / {{{ip2}}} / {{{ip3}}}
+91.108.56.100 = {{{ip1}}},{{{ip2}}},{{{ip3}}
+91.108.56.101 = {{{ip1}}},{{{ip2}}},{{{ip3}}
+91.108.56.104 = {{{ip1}}},{{{ip2}}},{{{ip3}}
+91.108.56.107 = {{{ip1}}},{{{ip2}}},{{{ip3}}
+91.108.56.120 = {{{ip1}}},{{{ip2}}},{{{ip3}}
+91.108.56.125 = {{{ip1}}},{{{ip2}}},{{{ip3}}
+91.108.56.126 = {{{ip1}}},{{{ip2}}},{{{ip3}}
+91.108.56.128 = {{{ip1}}},{{{ip2}}},{{{ip3}}
+91.108.56.156 = {{{ip1}}},{{{ip2}}},{{{ip3}}

@@ -1,0 +1,30 @@
+#!name=打断请求
+#!author=Yjwj205（基于 xream 原版重写）
+#!homepage=https://github.com/Yjwj205/surge-modules/tree/main/kill-active-requests
+#!desc=按需打断 Surge 活跃请求：面板一键、请求触发（?rule= / ?id=）、定时、网络变化。单次取列表 + 并发打断，结果带耗时与计数；默认只杀 HTTP 请求，需要连 TCP 长连接一起断时把 HARD 设为 1。
+#!arguments=PANEL_NAME:面板手动打断连接,PANEL_TAP:kill,PANEL_MODE:reset,PANEL_RULE:none,CRON_SCRIPT_NAME:# 定时打断连接,CRON_EXP:*/10 * * * *,CRON_RULE:RULE-SET Telegram,CRON_NOTIFY:1,CRON_WAKE_SYSTEM:0,EVENT_SCRIPT_NAME:网络变化时打断连接,EVENT_NOTIFY:1,EVENT_MODE:change,EVENT_HARD:0,REQ_SCRIPT_NAME:通过请求手动打断连接,REQ_NOTIFY:1,TOKEN:none,API_KEY:none,KEEP_RULE:none,HARD:0,FLUSH_DNS:0,OUT_MODE:rule,VERIFY:0,MAX_KILL:0,TIMEOUT:10,ENGINE:jsc,DISMISS:2,ICON:xmark.circle,ICON_COLOR:#C5424A,DEBUG:0
+#!arguments-desc=1=开启，0=关闭；详细语法见 README。\nPANEL_NAME: 面板名称；以 # 开头=禁用面板\nPANEL_TAP: kill=点击直接打断全部；refresh=只刷新（防误触）\nPANEL_MODE: stats=显示活跃数（需要 $httpAPI）；reset=不读列表，点击直接彻底重置\nPANEL_RULE: 面板点击只打断匹配项，如 host:*.youtube.com；none=全部\nCRON_SCRIPT_NAME: 定时脚本名；以 # 开头=关闭定时\nCRON_EXP: cron 表达式（5 段），默认每 10 分钟；越小越费电\nCRON_RULE: 定时匹配表达式；留空=完全不运行（零次请求）\nCRON_NOTIFY: 1=真的打断后才通知\nCRON_WAKE_SYSTEM: 1=iOS 到点唤醒系统执行\nEVENT_SCRIPT_NAME: 网络变化脚本名；以 # 开头=关闭\nEVENT_NOTIFY: 1=打断后通知\nEVENT_MODE: change=任何网络变化都触发；leave=只在离开 Wi-Fi 时\nEVENT_HARD: 1=彻底重置（切出站，能断 TCP 长连接）；0=只杀 HTTP 请求\nREQ_SCRIPT_NAME: 请求触发脚本名；以 # 开头=关闭\nREQ_NOTIFY: 1=请求打断后通知\nTOKEN: 访问口令；填写后 URL 必须带 &token=，防止误点链接清空连接\nAPI_KEY: Surge 本机 HTTP API 的 key（配置里 http-api = key@...）；填了才能按 ip 精确杀、不瞬断\nKEEP_RULE: 保护名单（语法同匹配），命中的请求不打断；none=不启用\nHARD: 1=彻底重置（切换出站模式，短暂影响全部流量）；0=只按 id 杀 HTTP\nFLUSH_DNS: 仅 HARD=1 时生效；1=顺带清 DNS 缓存（之后首次解析会变慢）\nOUT_MODE: 你当前用的出站模式 rule/global/direct；彻底重置靠它切走再切回\nVERIFY: 1=打断后再取一次列表，返回剩余条数（多一次本地调用）\nMAX_KILL: 单次最多打断多少条；0=不限\nTIMEOUT: 脚本超时秒数；内部会提前 2 秒收手\nENGINE: jsc=低延迟省电；auto=交给 Surge 选择\nDISMISS: 通知自动消失的秒数；0=不自动消失\nICON: 面板图标（SF Symbol 名称）\nICON_COLOR: 面板图标颜色\nDEBUG: 1=日志里逐条打印打断详情
+
+[Host]
+# 让触发域名不依赖 Fake IP 也能命中 Surge；映射到 1.1.1.1 是为了脚本没生效时能快速返回错误页
+# （映射到 192.0.2.1 / 0.0.0.0 这类黑洞地址会挂 10 秒，反而看不出问题）
+kill-active-requests.com = 1.1.1.1
+
+[MITM]
+hostname = %APPEND% kill-active-requests.com
+
+[Script]
+# 定时
+{{{CRON_SCRIPT_NAME}}} = type=cron,cronexp="{{{CRON_EXP}}}",wake-system={{{CRON_WAKE_SYSTEM}}},script-path=https://raw.githubusercontent.com/Yjwj205/surge-modules/main/kill-active-requests/kill-active-requests-v23.js,script-update-interval=3600,timeout={{{TIMEOUT}}},engine={{{ENGINE}}},argument="DISMISS={{{DISMISS}}}&TIMEOUT={{{TIMEOUT}}}&API_KEY={{{API_KEY}}}&HARD={{{HARD}}}&FLUSH_DNS={{{FLUSH_DNS}}}&OUT_MODE={{{OUT_MODE}}}&VERIFY={{{VERIFY}}}&MAX_KILL={{{MAX_KILL}}}&KEEP_RULE={{{KEEP_RULE}}}&DEBUG={{{DEBUG}}}&CRON_NOTIFY={{{CRON_NOTIFY}}}&CRON_RULE={{{CRON_RULE}}}"
+
+# 请求
+{{{REQ_SCRIPT_NAME}}} = type=http-request,pattern=^https?:\/\/kill-active-requests\.com([:\/?]|$),script-path=https://raw.githubusercontent.com/Yjwj205/surge-modules/main/kill-active-requests/kill-active-requests-v23.js,script-update-interval=3600,timeout={{{TIMEOUT}}},engine={{{ENGINE}}},argument="DISMISS={{{DISMISS}}}&TIMEOUT={{{TIMEOUT}}}&API_KEY={{{API_KEY}}}&HARD={{{HARD}}}&FLUSH_DNS={{{FLUSH_DNS}}}&OUT_MODE={{{OUT_MODE}}}&VERIFY={{{VERIFY}}}&MAX_KILL={{{MAX_KILL}}}&KEEP_RULE={{{KEEP_RULE}}}&DEBUG={{{DEBUG}}}&TOKEN={{{TOKEN}}}&REQ_NOTIFY={{{REQ_NOTIFY}}}"
+
+# 事件
+{{{EVENT_SCRIPT_NAME}}} = type=event,event-name=network-changed,script-path=https://raw.githubusercontent.com/Yjwj205/surge-modules/main/kill-active-requests/kill-active-requests-v23.js,script-update-interval=3600,timeout={{{TIMEOUT}}},engine={{{ENGINE}}},argument="DISMISS={{{DISMISS}}}&TIMEOUT={{{TIMEOUT}}}&API_KEY={{{API_KEY}}}&KEEP_RULE={{{KEEP_RULE}}}&DEBUG={{{DEBUG}}}&OUT_MODE={{{OUT_MODE}}}&EVENT_NOTIFY={{{EVENT_NOTIFY}}}&EVENT_MODE={{{EVENT_MODE}}}&EVENT_HARD={{{EVENT_HARD}}}"
+
+# 面板
+{{{PANEL_NAME}}} = type=generic,script-path=https://raw.githubusercontent.com/Yjwj205/surge-modules/main/kill-active-requests/kill-active-requests-v23.js,script-update-interval=3600,timeout={{{TIMEOUT}}},engine={{{ENGINE}}},argument="DISMISS={{{DISMISS}}}&TIMEOUT={{{TIMEOUT}}}&API_KEY={{{API_KEY}}}&HARD={{{HARD}}}&FLUSH_DNS={{{FLUSH_DNS}}}&OUT_MODE={{{OUT_MODE}}}&KEEP_RULE={{{KEEP_RULE}}}&DEBUG={{{DEBUG}}}&PANEL_TAP={{{PANEL_TAP}}}&PANEL_MODE={{{PANEL_MODE}}}&PANEL_RULE={{{PANEL_RULE}}}&ICON={{{ICON}}}&ICON_COLOR={{{ICON_COLOR}}}"
+
+[Panel]
+{{{PANEL_NAME}}} = script-name={{{PANEL_NAME}}},update-interval=5

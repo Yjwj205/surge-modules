@@ -1,0 +1,25 @@
+#!name=中国移动 净化
+#!desc=过滤中国移动 App 广告，可自定义。所有开关用 0/1 表示：1 开启、0 关闭。支持 Scripting 中国移动小组件所需的 Cookie 抓取（需 Surge MITM 证书）。
+#!author=ccyykk666, sooyaaabo, MaYIHEI（Surge 移植）
+#!homepage=https://github.com/Yjwj205/surge-modules
+#!icon=https://raw.githubusercontent.com/sooyaaabo/IconLibrary/main/App/ChinaMobile.png
+#!category=去广告
+#!arguments=BottomClean:1,SearchPageClean:1,MessageAdClean:1,HomeBasicClean:1,HideTopFamily:0,HideTopAge:0,HideTopPhone:0,HideTopNearby:0,HideTopAI:0,HideTopEnterprise:0,CommunicationAdClean:1,MineClean:1,ServicePageClean:1,HideMyCheckIn:0,HideMyMarketing:0,HideMyServices:0,HideMyFamilyCube:0,HideMyDevicesCube:0,HideMyMiniProgram:0,HideMyDigitalHuman:0,HideMySelections:0,HideMyGroup:0,HideMyRingtone:0,HideMyCloudDrive:0,HideMyToolbox:0,HideMyLifeServices:0,CMCC_Cookie:0
+#!arguments-desc=开关取值：1 开 / 0 关。\n\n[底栏] BottomClean 隐藏 AI 灵犀入口\n[搜索] SearchPageClean 搜索页净化\n[消息] MessageAdClean 消息页净化\n[首页] HomeBasicClean 基础净化；HideTop* 隐藏顶部 Tab（爱家/网龄/手机/附近厅/AI尝鲜/政企）\n[通信] CommunicationAdClean 通讯录广告\n[我的] MineClean 基础净化；ServicePageClean 我的服务净化；HideMy* 隐藏对应模块\n[小组件] CMCC_Cookie=1 时抓取登录 Cookie（仅需抓一次，抓完可改回 0）
+
+# 由 Loon 插件移植：https://loon.103516.xyz/Plugin/ChinaMobile.lpx
+# 原脚本 ChinaMobile.ads.js 只改了参数解析（兼容 Surge 的 "K=V&K=V" 字符串 + 0/1）；
+# 原插件的两条 response.json 改写（充值弹窗、mCloud 广告）已并入同一脚本。
+
+[Map Local]
+^https?:\/\/(?:client\.app\.coc|app)\.10086\.cn\/biz-orange\/DN\/(?:explorePage\/getAdverList|init\/startInit|emotionMarket)(?:\?.*)?$ data-type=text data="" status-code=200
+^https?:\/\/client\.app\.coc\.10086\.cn\/biz-orange\/(?:DN\/(?:dropsAdverService\/getDropsAdverNew|homepagePopup\/getSortInfo|toast\/getToastRule)|DH\/toast\/august\/getToast|DA\/liveSuspension\/getPageCode)(?:\?.*)?$ data-type=text data="{}" status-code=200
+
+[Script]
+ChinaMobile-Ads = type=http-response, pattern=^https://(?:client\.app\.coc\.10086\.cn|h\.app\.coc\.10086\.cn)/biz-orange/|^https://h\.app\.coc\.10086\.cn/ngpsie/|^https://app\.10086\.cn/biz-orange/|^https://touch\.10086\.cn/i/v1/(?:cust|pay)/|^https://ad\.mcloud\.139\.com/advertapi/, requires-body=true, max-size=-1, timeout=10, script-path=https://raw.githubusercontent.com/Yjwj205/surge-modules/main/chinamobile/ChinaMobile.js, argument="BottomClean={{{BottomClean}}}&SearchPageClean={{{SearchPageClean}}}&MessageAdClean={{{MessageAdClean}}}&HomeBasicClean={{{HomeBasicClean}}}&HideTopFamily={{{HideTopFamily}}}&HideTopAge={{{HideTopAge}}}&HideTopPhone={{{HideTopPhone}}}&HideTopNearby={{{HideTopNearby}}}&HideTopAI={{{HideTopAI}}}&HideTopEnterprise={{{HideTopEnterprise}}}&CommunicationAdClean={{{CommunicationAdClean}}}&MineClean={{{MineClean}}}&ServicePageClean={{{ServicePageClean}}}&HideMyCheckIn={{{HideMyCheckIn}}}&HideMyMarketing={{{HideMyMarketing}}}&HideMyServices={{{HideMyServices}}}&HideMyFamilyCube={{{HideMyFamilyCube}}}&HideMyDevicesCube={{{HideMyDevicesCube}}}&HideMyMiniProgram={{{HideMyMiniProgram}}}&HideMyDigitalHuman={{{HideMyDigitalHuman}}}&HideMySelections={{{HideMySelections}}}&HideMyGroup={{{HideMyGroup}}}&HideMyRingtone={{{HideMyRingtone}}}&HideMyCloudDrive={{{HideMyCloudDrive}}}&HideMyToolbox={{{HideMyToolbox}}}&HideMyLifeServices={{{HideMyLifeServices}}}&CMCC_Cookie={{{CMCC_Cookie}}}"
+ChinaMobile-Cookie-1 = type=http-request, pattern=^https://client\.app\.coc\.10086\.cn/biz-orange/[LD]N/uam(onekey|randcode)login/autoLogin, requires-body=true, max-size=-1, timeout=10, script-path=https://raw.githubusercontent.com/Yjwj205/surge-modules/main/chinamobile/ChinaMobile.cookie.js, argument="CMCC_Cookie={{{CMCC_Cookie}}}"
+ChinaMobile-Cookie-2 = type=http-request, pattern=^https://clientaccess\.10086\.cn/biz-orange/BN/scoreQueryService/getScoreQuery, requires-body=true, max-size=-1, timeout=10, script-path=https://raw.githubusercontent.com/Yjwj205/surge-modules/main/chinamobile/ChinaMobile.cookie.js, argument="CMCC_Cookie={{{CMCC_Cookie}}}"
+ChinaMobile-Cookie-3 = type=http-request, pattern=^https://h5\.bj\.10086\.cn/ActSignIn2023/doPrize, timeout=10, script-path=https://raw.githubusercontent.com/Yjwj205/surge-modules/main/chinamobile/ChinaMobile.cookie.js, argument="CMCC_Cookie={{{CMCC_Cookie}}}"
+
+[MITM]
+hostname = %APPEND% client.app.coc.10086.cn, h.app.coc.10086.cn, app.10086.cn, touch.10086.cn, ad.mcloud.139.com

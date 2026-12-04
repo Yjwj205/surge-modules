@@ -1,0 +1,82 @@
+# 中国移动 净化（Surge）
+
+由中国移动 Loon 插件 [`ChinaMobile.lpx`](https://loon.103516.xyz/Plugin/ChinaMobile.lpx) 移植。原插件作者：ccyykk666、sooyaaabo、MaYIHEI。
+
+## 安装
+
+```
+https://raw.githubusercontent.com/Yjwj205/surge-modules/main/chinamobile/ChinaMobile.sgmodule
+```
+
+Surge → 首页「模块」→ 安装新模块 → 粘贴上面的地址。
+
+装好后在**模块参数**里调整开关：**1 = 开启，0 = 关闭**（默认值见下表）。
+
+## 参数（0/1）
+
+| 分类 | 参数 | 默认 | 说明 |
+|---|---|---|---|
+| 底栏 | `BottomClean` | 1 | 隐藏底栏 AI 灵犀入口 |
+| 搜索 | `SearchPageClean` | 1 | 搜索页广告净化 |
+| 消息 | `MessageAdClean` | 1 | 消息页广告净化 |
+| 首页 | `HomeBasicClean` | 1 | 首页基础净化 |
+| 首页 | `HideTopFamily` | 0 | 隐藏顶部 Tab「爱家」 |
+| 首页 | `HideTopAge` | 0 | 隐藏顶部 Tab「网龄」 |
+| 首页 | `HideTopPhone` | 0 | 隐藏顶部 Tab「手机」 |
+| 首页 | `HideTopNearby` | 0 | 隐藏顶部 Tab「附近厅」 |
+| 首页 | `HideTopAI` | 0 | 隐藏顶部 Tab「AI 尝鲜」 |
+| 首页 | `HideTopEnterprise` | 0 | 隐藏顶部 Tab「政企」 |
+| 通信 | `CommunicationAdClean` | 1 | 通讯录内广告 |
+| 我的 | `MineClean` | 1 | 「我的」基础净化 |
+| 我的 | `ServicePageClean` | 1 | 「我的服务」子模块广告 |
+| 我的 | `HideMyCheckIn` | 0 | 隐藏「签到浮窗」 |
+| 我的 | `HideMyMarketing` | 0 | 隐藏「营销区域」 |
+| 我的 | `HideMyServices` | 0 | 隐藏「我的服务」 |
+| 我的 | `HideMyFamilyCube` | 0 | 隐藏「我的家庭」 |
+| 我的 | `HideMyDevicesCube` | 0 | 隐藏「我的设备」 |
+| 我的 | `HideMyMiniProgram` | 0 | 隐藏「我的账户」 |
+| 我的 | `HideMyDigitalHuman` | 0 | 隐藏「AI 智能助理」 |
+| 我的 | `HideMySelections` | 0 | 隐藏「我的优选」 |
+| 我的 | `HideMyGroup` | 0 | 隐藏「我的集团」 |
+| 我的 | `HideMyRingtone` | 0 | 隐藏「我的彩铃」 |
+| 我的 | `HideMyCloudDrive` | 0 | 隐藏「我的云盘」 |
+| 我的 | `HideMyToolbox` | 0 | 隐藏「百宝箱」 |
+| 我的 | `HideMyLifeServices` | 0 | 隐藏「生活服务」 |
+| 小组件 | `CMCC_Cookie` | 0 | 抓取登录 Cookie（Scripting 中国移动小组件用） |
+
+## 与 Loon 版的对应
+
+> 已用 Surge 官方校验服务（`services.nssurge.com/v1/config/validate`）核对：Surge 的 URL Rewrite 只认 `header / 302 / 307 / reject`，策略里也没有 `REJECT-200` / `REJECT-DICT`，因此两条拒绝规则改用 `[Map Local]`。
+
+| Loon | Surge |
+|---|---|
+| `[Argument] xxx = switch, true/false` | `#!arguments` 参数表，取值 `1/0` |
+| `request ... then reject(200)` | `[Map Local] ... data-type=text data="" status-code=200`（Surge 没有 `reject-200`） |
+| `request ... then reject_dict(200)` | `[Map Local] ... data-type=text data="{}" status-code=200`（Surge 没有 `reject-dict`） |
+| `response.json.replace("data", null)` | 并入 `ChinaMobile.js` 的首页脚本 |
+| `response.json.jq(".body=[]")` | 并入 `ChinaMobile.js` 的首页脚本 |
+| `script(..., {A, B, C})` 位置参数 | `argument="A={{{A}}}&B={{{B}}}..."`，脚本内解析 |
+| 6 条 `response` 脚本 | 合并为 1 条 `ChinaMobile-Ads`（脚本按 URL 自行分发） |
+| `[MitM] hostname` | `[MITM] hostname = %APPEND%` |
+
+脚本改动只有三处（算法、加密、过滤逻辑原样未动）：
+
+1. `$argument` 同时兼容 Loon 的对象和 Surge 的 `K=V&K=V` 字符串；
+2. 开关识别 `1/0`（也兼容 `true/false`），未填或占位符未替换时回落到默认值；
+3. `content-length` 截断失败时回退整段 body（Surge 解压后长度常大于头部声明）。
+
+## 文件
+
+| 文件 | 说明 |
+|---|---|
+| `ChinaMobile.sgmodule` | 模块本体 |
+| `ChinaMobile.js` | 去广告主脚本（原 `ChinaMobile.ads.js`） |
+| `ChinaMobile.cookie.js` | Cookie 抓取脚本（上游 MaYIHEI/paperclip `cmcc.js` v2026-11-19.r13 快照 + `CMCC_Cookie=0` 时直接放行） |
+| `test-ads.js` / `test-cookie.js` | Node 行为测试（`node test-ads.js`） |
+
+## 注意
+
+- 需要先在 Surge 里装好并信任 MITM 证书，否则 HTTPS 改写不生效。
+- `CMCC_Cookie` 默认关闭；要抓 Cookie 时设为 1，打开中国移动 App 触发一次登录，抓完改回 0 即可。
+- 本模块只 MITM 了 `client.app.coc.10086.cn`、`h.app.coc.10086.cn`、`app.10086.cn`、`touch.10086.cn`、`ad.mcloud.139.com`（与原 Loon 插件一致）。原插件里另外两条 Cookie 触发点（`clientaccess.10086.cn`、`h5.bj.10086.cn`）不在 MITM 列表内，和 Loon 版一样不会生效；如需启用，自行把这两个域名加到模块的 MITM 行。
+- 上游脚本更新后本仓库不会自动跟进。
