@@ -17,6 +17,10 @@ Surge → 首页「模块」→ 安装新模块 → 粘贴上面的地址。
 | 分类 | 参数 | 默认 | 说明 |
 |---|---|---|---|
 | 底栏 | `BottomClean` | 1 | 隐藏底栏 AI 灵犀入口 |
+| 底栏 | `HideBottomShop` | 0 | 软隐藏底栏「爱购」 |
+| 底栏 | `HideBottomVideo` | 0 | 软隐藏底栏「娱乐 / 视频 / 探索」 |
+| 底栏 | `HideBottomComm` | 0 | 软隐藏底栏「通信」（通话/短信入口，默认关） |
+| 底栏 | `BottomBadgeClean` | 0 | 清除底栏红点与「领话费」角标 |
 | 搜索 | `SearchPageClean` | 1 | 搜索页广告净化 |
 | 消息 | `MessageAdClean` | 1 | 消息页广告净化 |
 | 首页 | `HomeBasicClean` | 1 | 首页基础净化 |
@@ -43,6 +47,23 @@ Surge → 首页「模块」→ 安装新模块 → 粘贴上面的地址。
 | 我的 | `HideMyToolbox` | 0 | 隐藏「百宝箱」 |
 | 我的 | `HideMyLifeServices` | 0 | 隐藏「生活服务」 |
 | 小组件 | `CMCC_Cookie` | 0 | 抓取登录 Cookie（Scripting 中国移动小组件用） |
+
+## 底栏精简（软隐藏）
+
+底栏由 `bottomNavigationService/getNavigationInfo`（`configProvinceList[].navigationList`）
+和 `init/getNavigation`（`bnavigationService.navigationList`）下发。
+
+- **不能删除 tab 对象**：2026-12-06 在贵州 851 实测，删掉「通信/爱购/探索」后 App 启动直接闪退，
+  客户端按 `iconType` 槽位取对象，中间槽位缺失就越界。
+- 现在的做法是**软隐藏**：保留对象和 `iconType`，把标题/图标清空，并把字段改成 App 自带
+  「灵犀占位」的组合（`navigationType=3`、`nativeFunc=3944`、`lingxiFlag=1`、
+  `imgSelected`/`imgUnSelected` 为空），让客户端像跳过占位一样跳过。
+- **首页 / 我的 恒定保留**；原生 tab（`nativeFunc` 非空 / `navigationType=3`）自动跳过。
+- 「通信」的「领话费」不是气泡字段，而是画在 180×180 图标 GIF 里；`BottomBadgeClean`
+  会把通信的 `imgSelected`/`imgUnSelected` 换成仓库 `icons/comm-selected.png`、
+  `icons/comm-unselected.png`（去角标版）。
+- 已知限制：部分 App 版本即使软隐藏，空白槽位仍可点击并打开空白页；这是客户端槽位逻辑决定的，
+  目前没有不闪退的彻底移除方案。
 
 ## 与 Loon 版的对应
 
@@ -72,7 +93,8 @@ Surge → 首页「模块」→ 安装新模块 → 粘贴上面的地址。
 | `ChinaMobile.sgmodule` | 模块本体 |
 | `ChinaMobile.js` | 去广告主脚本（原 `ChinaMobile.ads.js`） |
 | `ChinaMobile.cookie.js` | Cookie 抓取脚本（上游 MaYIHEI/paperclip `cmcc.js` v2026-11-19.r13 快照 + `CMCC_Cookie=0` 时直接放行） |
-| `test-ads.js` / `test-cookie.js` | Node 行为测试（`node test-ads.js`） |
+| `test-ads.js` / `test-cookie.js` / `test-bottom.js` / `test-nonce.js` | Node 行为测试 |
+| `icons/comm-selected.png`、`icons/comm-unselected.png` | 去掉「领话费」的通信图标 |
 
 ## 注意
 

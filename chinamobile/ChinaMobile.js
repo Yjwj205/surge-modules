@@ -1,13 +1,28 @@
 (function () {
   "use strict";
 
+  // 脚本版本标记：更新后首次运行发一次通知，方便确认 Loon 没有继续用旧缓存
+  var SCRIPT_VERSION = "2026-12-06.9";
+  try {
+    if (
+      typeof $persistentStore === "object" &&
+      $persistentStore &&
+      $persistentStore.read("cmcc_ads_version") !== SCRIPT_VERSION
+    ) {
+      $persistentStore.write(SCRIPT_VERSION, "cmcc_ads_version");
+      if (typeof $notification === "object" && $notification && $notification.post) {
+        $notification.post("中国移动 净化", "脚本已更新", SCRIPT_VERSION);
+      }
+    }
+  } catch (versionError) {}
+
   var AES_KEY = "RYV0hCV1lV25KYVJ";
   var AES_IV = "VjFSQ1ZtVkQxRTlQ";
   var H5_AES_KEY = "UVic06tpXgMNiApm";
   var H5_AES_IV = "9791027341711819";
   var RECHARGE_AES_KEY = "043AOQGK6ykklyZA";
 
-  // Surge 传入的 $argument 是 "K=V&K=V" 字符串，Loon 传入的是对象，这里统一解析。
+  // Loon 插件传入对象开关（true/false），Surge 传入 "K=V&K=V" 字符串，这里统一解析。
   function parseArguments(raw) {
     if (raw && typeof raw === "object") return raw;
     var result = {};
@@ -36,6 +51,10 @@
     HideTopAI: false,
     HideTopEnterprise: false,
     BottomClean: true,
+    HideBottomShop: false,
+    HideBottomVideo: false,
+    HideBottomComm: false,
+    BottomBadgeClean: false,
     CommunicationAdClean: true,
     MineClean: true,
     ServicePageClean: true,
@@ -518,9 +537,7 @@
 
   function signedResult(body) {
     var nonce = getHeader($request.headers, "x-nonce");
-    if (nonce === undefined || nonce === null || nonce === "") {
-      throw new Error("nonce");
-    }
+    if (nonce === undefined || nonce === null) nonce = "";
 
     var headers = {};
     var originalHeaders = $response.headers || {};
@@ -529,7 +546,9 @@
         headers[name] = originalHeaders[name];
       }
     }
-    setHeader(headers, "r-token", md5(String(nonce) + "+" + body));
+    if (nonce !== "") {
+      setHeader(headers, "r-token", md5(String(nonce) + "+" + body));
+    }
     deleteHeader(headers, "content-length");
     return { body: body, headers: headers };
   }
@@ -681,6 +700,134 @@
     return changed;
   }
 
+  // 底栏固定保留：首页 / 我的。删掉它们会让 App 无法正常回到主页或「我的」。
+  var BOTTOM_PROTECT_IDS = { "CT00033": true, "ZF10001": true };
+  var BOTTOM_PROTECT_TITLES = ["首页", "我的"];
+
+  function bottomTabTitle(tab) {
+    return String(tab && (tab.navigationTitle || tab.navigationName) || "").replace(/\s+/g, "");
+  }
+
+  // 原生 tab（nativeFunc 非空或 navigationType=3）绝不删除：
+  // 社区实测删除原生 tab 会导致按槽位取值拿到 null → 闪退 → 服务端风控强制登出、拦截短信。
+  function isNativeBottomTab(tab) {
+    var nativeFunc = String(tab && tab.nativeFunc || "");
+    if (nativeFunc !== "" && nativeFunc !== "0") return true;
+    return String(tab && tab.navigationType || "") === "3";
+  }
+
+  function bottomTabSwitch(tab) {
+    var title = bottomTabTitle(tab);
+    if (/爱购/.test(title)) return "HideBottomShop";
+    if (/^(?:娱乐|视频|探索)$/.test(title)) return "HideBottomVideo";
+    if (/^(?:通信|通话)$/.test(title)) return "HideBottomComm";
+    return "";
+  }
+
+  var CLEAN_COMM_SELECTED =
+    "https://raw.githubusercontent.com/Yjwj205/surge-modules/main/chinamobile/icons/comm-selected.png";
+  var CLEAN_COMM_UNSELECTED =
+    "https://raw.githubusercontent.com/Yjwj205/surge-modules/main/chinamobile/icons/comm-unselected.png";
+
+  function clearBottomBadge(tab) {
+    var changed = false;
+
+    // 「通信」的领话费角标是直接画在图标 GIF 里的，清字段没用，只能换图
+    var title = bottomTabTitle(tab);
+    if (/^(?:通信|通话)$/.test(title)) {
+      if (String(tab.imgSelected || "") !== CLEAN_COMM_SELECTED) {
+        tab.imgSelected = CLEAN_COMM_SELECTED;
+        changed = true;
+      }
+      if (String(tab.imgUnSelected || "") !== CLEAN_COMM_UNSELECTED) {
+        tab.imgUnSelected = CLEAN_COMM_UNSELECTED;
+        changed = true;
+      }
+    }
+    ["bubble", "bubbleShow"].forEach(function (key) {
+      if (!Object.prototype.hasOwnProperty.call(tab, key)) return;
+      if (String(tab[key]) === "0") return;
+      tab[key] = "0";
+      changed = true;
+    });
+    for (var index = 1; index <= 5; index += 1) {
+      var key = "bubbleText" + index;
+      if (!Object.prototype.hasOwnProperty.call(tab, key)) continue;
+      if (String(tab[key]) === "") continue;
+      tab[key] = "";
+      changed = true;
+    }
+    return changed;
+  }
+
+  // ⚠️ 不能删除 tab：App 按 iconType 槽位取对象，删中间项会越界闪退（已在贵州 851 实测）
+  // 只做“软隐藏”：保留对象与 iconType，清空标题/图标/跳转目标。
+  function softHideBottomTab(tab) {
+    var changed = false;
+    var values = {
+      navigationTitle: "",
+      navigationName: "",
+      navigationUrl: "",
+      navigationType: "3",
+      nativeFunc: "3944",
+      nativeVersion: "",
+      mobileFileUrl: "",
+      filePath: "",
+      lingxiFlag: "1",
+      lingxiPicture: "",
+      lingxiPictureGlobal: "",
+      imgSelected: "",
+      imgUnSelected: ""
+    };
+
+    Object.keys(values).forEach(function (key) {
+      if (!Object.prototype.hasOwnProperty.call(tab, key)) return;
+      if (String(tab[key]) === String(values[key])) return;
+      tab[key] = values[key];
+      changed = true;
+    });
+
+    if (clearBottomBadge(tab)) changed = true;
+    return changed;
+  }
+
+  function filterBottomNavList(list) {
+    if (!Array.isArray(list) || list.length === 0) return false;
+    var changed = false;
+
+    for (var index = 0; index < list.length; index += 1) {
+      var tab = list[index];
+      if (!tab || typeof tab !== "object") continue;
+
+      var id = String(tab.navigationId || "");
+      var title = bottomTabTitle(tab);
+      var protect = BOTTOM_PROTECT_IDS[id] || BOTTOM_PROTECT_TITLES.indexOf(title) >= 0;
+
+      if (protect) {
+        if (enabled("BottomBadgeClean") && clearBottomBadge(tab)) changed = true;
+        continue;
+      }
+
+      var switchName = bottomTabSwitch(tab);
+      if (switchName && enabled(switchName) && !isNativeBottomTab(tab)) {
+        if (softHideBottomTab(tab)) changed = true;
+        continue;
+      }
+
+      if (enabled("BottomBadgeClean") && clearBottomBadge(tab)) changed = true;
+    }
+
+    return changed;
+  }
+
+  function filterBottomConfig(config) {
+    if (!config) return false;
+    var changed = false;
+    if (filterBottomNavList(config.navigationList)) changed = true;
+    if (enabled("BottomClean") && disableBottomLingxi(config)) changed = true;
+    return changed;
+  }
+
   function filterNavigation(payload) {
     var body = payload && payload.rspBody;
     if (!body) return false;
@@ -695,13 +842,11 @@
       if (body.labelList.topTabList.length !== topCount) changed = true;
     }
 
-    if (enabled("BottomClean")) {
-      if (disableBottomLingxi(body.bnavigationService)) changed = true;
-      if (Array.isArray(body.configProvinceList)) {
-        body.configProvinceList.forEach(function (config) {
-          if (disableBottomLingxi(config)) changed = true;
-        });
-      }
+    if (filterBottomConfig(body.bnavigationService)) changed = true;
+    if (Array.isArray(body.configProvinceList)) {
+      body.configProvinceList.forEach(function (config) {
+        if (filterBottomConfig(config)) changed = true;
+      });
     }
 
     return changed;
