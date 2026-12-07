@@ -28,7 +28,7 @@ Surge → 首页 → 模块 → 安装新模块 → 粘贴地址。需要 Surge 
 
 ## 跟随上游
 
-仓库里有同步机（VPS cron）**每 3 小时**检查一次上游：
+GitHub Actions **每 3 小时**检查一次上游（`.github/workflows/sync-jdpure.yml`，也可以在 Actions 页手动 Run workflow）；另有一台同步机每天 07:47 / 19:47 兜底，Actions 挂了也不至于停更：
 
 1. `git clone --depth 1` 上游（失败再退回 raw，再失败就保持现状不动）
 2. 把模块里引用的每个 `script-path` 脚本镜像到本目录（文件名跟着上游走，v17 → v18 自动换）
