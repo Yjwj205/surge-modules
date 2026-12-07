@@ -77,7 +77,7 @@ export function LargeWidgetView({ result }: Props) {
   const settings = getSettings()
 
   if (!snapshot) {
-    return <ZStack frame={{ maxWidth: "infinity", maxHeight: "infinity" }} widgetBackground={settings.backgroundStyle === "clear" ? "clear" : C.bg}>
+    return <ZStack frame={{ maxWidth: "infinity", maxHeight: "infinity" }} widgetBackground={C.bg}>
       <EmptyState title={result.ok ? "暂无数据" : "尚未配置"} detail={result.ok ? "等待下一次刷新" : errorText || "打开脚本填写 Surge HTTP API"}/>
     </ZStack>
   }
@@ -108,7 +108,7 @@ export function LargeWidgetView({ result }: Props) {
   const subscriptionWarn = Boolean(subscriptionAttempt && !subscriptionAttempt.ok && subscriptionAttempt.at > subscriptionUpdated)
   const globalPolicy = showControls && control?.mode === "proxy" ? control.globalPolicy : null
 
-  return <VStack spacing={0} alignment="leading" frame={{ maxWidth: "infinity", maxHeight: "infinity", alignment: "topLeading" }} padding={{ horizontal: 18, top: 18, bottom: 8 }} widgetBackground={settings.backgroundStyle === "clear" ? "clear" : C.bg}>
+  return <VStack spacing={0} alignment="leading" frame={{ maxWidth: "infinity", maxHeight: "infinity", alignment: "topLeading" }} padding={{ horizontal: 18, top: 18, bottom: 8 }} widgetBackground={C.bg}>
     <Header fetchedAt={snapshot.fetchedAt} cached={!live} inset={8} titleFont={14} mode={showControls ? control?.mode ?? null : null} policy={globalPolicy}/>
 
     <HStack spacing={9} alignment="center" frame={{ maxWidth: "infinity" }} padding={{ top: 8 }}>
