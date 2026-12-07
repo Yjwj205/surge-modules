@@ -13,6 +13,7 @@ Surge 模块与脚本合集。
 | [`fktg/`](fktg/README.md) | Fuck Telegram bad IPs：`[Host]` 把 TG 坏 IP 映射到多个好 IP（多目标合并版） |
 | [`kill-active-requests/`](kill-active-requests/README.md) | 打断请求 v2：面板/URL/cron/网络变化打断活跃请求，省电 + 低耗时 + 结果可验证 |
 | [`chinamobile/`](chinamobile/README.md) | 中国移动 App 去广告（Loon `ChinaMobile.lpx` 移植；27 个开关用 `1`/`0` 控制） |
+| [`jdpure/`](jdpure/README.md) | 京东去广告与界面极致精简：镜像 Hey-sayiwanna 的 `JDPure.sgmodule`，脚本自托管、自动跟随上游 |
 | [`pcdn-block/`](pcdn-block/README.md) | PCDN 拦截：DuoJLa `PCDN-Block.list` 转 Surge（78 条，规则集 / 模块两种用法） |
 | 根目录 | 网络状态面板等自用模块（`net-status.*`） |
 
