@@ -81,6 +81,7 @@ export function App() {
   const [useTls, setUseTls] = useState(initialConnection.useTls)
   const [reloadMinutes, setReloadMinutes] = useState(String(initialSettings.reloadMinutes))
   const [requestStat, setRequestStat] = useState<WidgetSettings["requestStat"]>(initialSettings.requestStat)
+  const [backgroundStyle, setBackgroundStyle] = useState<WidgetSettings["backgroundStyle"]>(initialSettings.backgroundStyle)
   const [subscriptionUrls, setSubscriptionUrls] = useState<string[]>(initialSettings.subscriptionUrls)
   const [subscriptionDraft, setSubscriptionDraft] = useState("")
   const [subscriptionNames, setSubscriptionNames] = useState<Record<string, string>>(initialSettings.subscriptionNames)
@@ -122,6 +123,7 @@ export function App() {
     return setSettings({
       reloadMinutes: Number.isFinite(minutes) ? minutes : 5,
       requestStat,
+      backgroundStyle,
       subscriptionUrls,
       subscriptionNames,
       subscriptionTtlMinutes: Number(subscriptionTtl) || 180,
@@ -493,7 +495,7 @@ export function App() {
           <Toggle title="使用 HTTPS (http-api-tls)" value={useTls} onChanged={(value) => { setUseTls(value); markEdited() }} />
         </Section>
 
-        <Section header={<Text>小组件</Text>} footer={<Text>流量直接读取 Surge 原生累计 counter，引擎重启后归零。Medium 显示引擎核心总览；Large 额外展示累计流量最高的 3 个网络接口。「请求数量」用 /v1/requests/recent 的最大编号计算，按 0.1K 向下取整（23007/23096 → 23K，23100 → 23.1K）；引擎重启后归零。</Text>}>
+        <Section header={<Text>小组件</Text>} footer={<Text>流量直接读取 Surge 原生累计 counter，引擎重启后归零。Medium 显示引擎核心总览；Large 额外展示累计流量最高的 3 个网络接口。透明背景只是把容器背景设为 clear，能否透出壁纸取决于 iOS 版本和系统外观（iOS 26 的「透明」外观免费；Scripting 自带的透明模式需要 Pro）。「请求数量」用 /v1/requests/recent 的最大编号计算，按 0.1K 向下取整（23007/23096 → 23K，23100 → 23.1K）；引擎重启后归零。</Text>}>
           <Picker
             title="请求刷新间隔"
             value={reloadMinutes}
@@ -519,6 +521,16 @@ export function App() {
             <Text tag="total">请求数量（按请求 ID 计算）</Text>
             <Text tag="active">活跃请求（进行中）</Text>
           </Picker>
+
+          <Toggle
+            title="透明背景（实验）"
+            value={backgroundStyle === "clear"}
+            onChanged={(value) => {
+              setBackgroundStyle(value ? "clear" : "system")
+              markEdited()
+              reloadWidgets()
+            }}
+          />
         </Section>
 
         <Section

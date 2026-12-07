@@ -27,6 +27,7 @@ const DEFAULT_SETTINGS: WidgetSettings = {
   subscriptionUrls: [],
   subscriptionNames: {},
   subscriptionTtlMinutes: 180,
+  backgroundStyle: "system",
   requestStat: "total",
   requestOffset: 0,
 }
@@ -63,6 +64,7 @@ export function getSettings(): WidgetSettings {
         typeof value.subscriptionTtlMinutes === "number" && value.subscriptionTtlMinutes >= 15
           ? Math.min(Math.floor(value.subscriptionTtlMinutes), 1440)
           : DEFAULT_SETTINGS.subscriptionTtlMinutes,
+      backgroundStyle: value.backgroundStyle === "clear" ? "clear" : "system",
       requestStat: value.requestStat === "active" ? "active" : "total",
       requestOffset:
         typeof value.requestOffset === "number" && Number.isFinite(value.requestOffset) && value.requestOffset > 0
@@ -91,6 +93,9 @@ export function setSettings(patch: Partial<WidgetSettings>): WidgetSettings {
       typeof patch.subscriptionTtlMinutes === "number" && patch.subscriptionTtlMinutes >= 15
         ? Math.min(Math.floor(patch.subscriptionTtlMinutes), 1440)
         : current.subscriptionTtlMinutes,
+    backgroundStyle: patch.backgroundStyle === "clear" || patch.backgroundStyle === "system"
+      ? patch.backgroundStyle
+      : current.backgroundStyle,
     requestStat:
       patch.requestStat === "active" || patch.requestStat === "total"
         ? patch.requestStat
