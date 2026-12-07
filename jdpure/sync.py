@@ -144,7 +144,14 @@ def main():
                 p = os.path.join(src, name)
                 raw = open(p, "rb").read() if os.path.exists(p) else http_get(u)
             else:
-                raw = http_get(u)
+                try:
+                    raw = http_get(u)
+                except Exception:  # noqa: BLE001
+                    bak = os.path.join(ROOT, name)
+                    if not os.path.exists(bak):
+                        raise
+                    log("上游脚本取不到，使用本地备份 %s" % name)
+                    raw = open(bak, "rb").read()
             digest = sha256(raw)
             write(os.path.join(ROOT, name), raw.decode("utf-8"))
             mirrored[name] = {"source": u, "sha256": digest}
