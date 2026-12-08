@@ -19,6 +19,7 @@ try {
  *
  * 注意：
  *   - 插件里的「抓取 Cookie」开关关闭后本脚本不再执行，已保存的 Cookie 仍然可用；
+ *   - 运行时开关 ikuuu_capture_switch（on/off）可覆盖模块参数，供 Scripting 小组件切换；
  *   - 只有登录后才会出现的会话 Cookie（auth / uid+key / session 等）才会保存，
  *     游客 Cookie（如 __cf_bm）不会覆盖已保存的值；
  *   - 需要 Loon 开启 MitM 且已安装/信任证书（插件已声明 hostname = ikuuu.org）；
@@ -55,9 +56,30 @@ try {
     autoDismiss = !(dismissVal === "false" || dismissVal === "0" || dismissVal === "off");
   }
   var isSurge = typeof $environment !== "undefined" && $environment["surge-version"];
-  // Surge 没有 enable= 开关，用参数在脚本里自行短路
-  if (String(args.capture).toLowerCase() === "false") {
-    console.log("[iKuuu] 抓取开关已关闭，跳过");
+
+  // —— 运行时抓取开关 ——
+  // Surge 的 HTTP API 不能修改模块参数，所以另存一个运行时开关，供 Scripting 小组件切换。
+  // 取值：on / off；未设置或其它值 → 跟随模块参数 capture。
+  // 模块参数 capture=false 时，运行时写 on 仍然可以抓取（覆盖模块参数）。
+  var CAPTURE_KEY = "ikuuu_capture_switch";
+  function moduleCaptureEnabled() {
+    var v = args.capture;
+    if (typeof v === "string") {
+      v = v.trim().toLowerCase();
+      return !(v === "false" || v === "0" || v === "off" || v === "no");
+    }
+    return v !== false;
+  }
+  function captureEnabled() {
+    var runtime = "";
+    try { runtime = String($persistentStore.read(CAPTURE_KEY) || "").trim().toLowerCase(); } catch (e) {}
+    if (runtime === "on" || runtime === "true" || runtime === "1") return true;
+    if (runtime === "off" || runtime === "false" || runtime === "0") return false;
+    return moduleCaptureEnabled();
+  }
+
+  if (!captureEnabled()) {
+    console.log("[iKuuu] 抓取开关已关闭（模块参数或运行时开关），跳过");
     return $done({});
   }
 

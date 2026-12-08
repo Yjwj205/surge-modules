@@ -47,6 +47,12 @@ Surge 的面板图标**只支持 SF Symbol，不能放图片**，所以「二次
 
 抓取有两条路径：已登录状态下访问任意 ikuuu 页面（请求头 Cookie），以及登录瞬间的响应 `Set-Cookie`。抓不到时会提示原因（10 分钟限一次）。
 
+> **运行时抓取开关（2026-12-09+）**：抓取脚本额外读取 Surge `$persistentStore` 的 `ikuuu_capture_switch`：
+> `on` 强制抓取、`off` 强制关闭、未设置则跟随模块参数 `capture`。
+> 模块参数 `capture=false` 时，运行时 `on` 仍可覆盖。
+> 配套 Scripting 小组件 [iKuuu 抓 CK 开关](../scripting/ikuuu-capture-widget/README.md) 可一键切换，不必改模块参数；
+> 需要先把模块更新到 2026-12-09 版（抓取脚本地址带 `?v=20261209`）。
+
 **手动签到**：策略组页有「iKuuu 签到」信息面板（模块里的 `[Panel]`），点卡片右上角的刷新按钮就执行一次：结果同时画在卡片上并照常发通知（把 `notify` 关掉则只画卡片）；也可以在 Surge「脚本」里长按 `iKuuu-CheckinManual` 运行。
 
 ### 与 Loon 版同步的内容
@@ -78,6 +84,12 @@ Surge 的面板图标**只支持 SF Symbol，不能放图片**，所以「二次
 | `autoDismiss` | `false` | 通知自动消失（Surge 内置约 10 秒，时长不可调）；`false` 为常驻通知中心。需 Surge iOS 5.11.0+ / Mac 5.7.0+ |
 
 **首次使用**：保持 `ENABLE_CAPTURE=true` → Safari 打开 `https://www.nodeseek.com` 并登录，触发一次 `getInfo` 请求即可自动保存 Cookie，之后可关闭抓取。
+
+> **运行时抓取开关（2026-12-09+）**：抓取脚本额外读取 Surge `$persistentStore` 的 `ns_capture_switch`：
+> `on` 强制抓取、`off` 强制关闭、未设置则跟随模块参数 `ENABLE_CAPTURE`。
+> 模块参数为 `false` 时，运行时 `on` 仍可覆盖。
+> 配套 Scripting 小组件 [签到抓 CK 开关](../scripting/ikuuu-capture-widget/README.md) 可一键切换；
+> 需要先把模块更新到 2026-12-09 版（脚本地址带 `?v=20261209`）。
 
 > 重复签到说明：NodeSeek 对当天已签到会返回 **HTTP 500 +「今天已完成签到，请勿重复操作」**。脚本已把这种情况识别为「✅ 今日已签到」，不再报错。
 

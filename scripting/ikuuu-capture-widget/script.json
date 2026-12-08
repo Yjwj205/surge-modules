@@ -1,0 +1,27 @@
+{
+  "version": "1.1.1",
+  "author": {
+    "name": "Yjwj205",
+    "email": null,
+    "homepage": "https://github.com/Yjwj205"
+  },
+  "contributors": [],
+  "color": "rgba(255, 122, 198, 1)",
+  "description": "Toggle the iKuuu and NodeSeek cookie capture switches via Surge HTTP API, show remaining CK days, with a home screen widget.",
+  "entry": "index.tsx",
+  "iconImage": "",
+  "localizedDescriptions": {
+    "zh": "通过 Surge HTTP API 随时开启 / 关闭 iKuuu 与 NodeSeek 的 Cookie 抓取（运行时覆盖模块参数），显示已存 CK 剩余天数，支持主屏小组件一键切换。",
+    "en": "Toggle iKuuu and NodeSeek cookie capture via Surge HTTP API, show remaining CK days, with an interactive widget."
+  },
+  "runInApp": true,
+  "icon": "key.fill",
+  "permissions": null,
+  "name": "iKuuu 抓 CK 开关",
+  "localizedNames": {
+    "zh": "iKuuu 抓 CK 开关",
+    "en": "iKuuu Capture"
+  },
+  "intentInputTypes": [],
+  "remoteDefinitionId": null
+}

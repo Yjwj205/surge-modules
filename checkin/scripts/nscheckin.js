@@ -65,6 +65,17 @@ if (typeof $argument !== "undefined" && $argument) {
     } catch (e) {
     }
 }
+// 运行时抓取开关：供 Scripting 小组件覆盖模块参数 ENABLE_CAPTURE
+// on / off；未设置或其它值则跟随模块参数
+try {
+    const captureSwitch = String($persistentStore.read("ns_capture_switch") || "").trim().toLowerCase();
+    if (captureSwitch === "on" || captureSwitch === "true" || captureSwitch === "1") {
+        enableCapture = true;
+    } else if (captureSwitch === "off" || captureSwitch === "false" || captureSwitch === "0") {
+        enableCapture = false;
+    }
+} catch (e) {}
+
 // ===============================================
 
 // 通知统一入口：Surge 下附带 auto-dismiss，到点自动从通知中心消失

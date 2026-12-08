@@ -10,6 +10,7 @@ Surge 模块与脚本合集。
 | [`checkin/`](checkin/README.md) | iKuuu 每日签到、NodeSeek 签到增强版（Loon 签到插件转 Surge） |
 | [`policy-switcher/`](policy-switcher/README.md) | 定时切换策略·准点：两条准点 cron 切换 select 策略组（Loon `policy-exact.plugin` 移植） |
 | [`surge-metrics/`](surge-metrics/README.md) | Surge Metrics：Scripting 小组件（运行指标 + 运行模式 / 全局策略控制） |
+| [`scripting/ikuuu-capture-widget/`](scripting/ikuuu-capture-widget/README.md) | iKuuu / NodeSeek 抓 CK 开关：Scripting 小组件（运行时切换 Cookie 抓取） |
 | [`fktg/`](fktg/README.md) | Fuck Telegram bad IPs：`[Host]` 把 TG 坏 IP 映射到多个好 IP（多目标合并版） |
 | [`kill-active-requests/`](kill-active-requests/README.md) | 打断请求 v2：面板/URL/cron/网络变化打断活跃请求，省电 + 低耗时 + 结果可验证 |
 | [`chinamobile/`](chinamobile/README.md) | 中国移动 App 去广告（Loon `ChinaMobile.lpx` 移植；27 个开关用 `1`/`0` 控制） |
@@ -42,6 +43,16 @@ Scripting App 的 Surge iOS 小组件：累计流量、内存、活跃请求、D
 安装：`https://raw.githubusercontent.com/Yjwj205/surge-modules/main/surge-metrics/Surge-Metrics.scripting`
 
 详见 [surge-metrics/README.md](surge-metrics/README.md)。
+
+## scripting/ikuuu-capture-widget/ 小组件
+
+Scripting App 的签到抓 CK 开关：主屏小组件一键开启 / 关闭 iKuuu 与 NodeSeek 的 Cookie 抓取，
+并显示已存 CK 剩余天数。底层分别写入 Surge 的 `ikuuu_capture_switch` 与 `ns_capture_switch`（on/off），
+覆盖模块参数 `capture` / `ENABLE_CAPTURE`；未设置时跟随模块参数。
+
+安装：`https://raw.githubusercontent.com/Yjwj205/surge-modules/main/scripting/iKuuu-Capture-1.1.1.scripting`
+
+详见 [scripting/ikuuu-capture-widget/README.md](scripting/ikuuu-capture-widget/README.md)。
 
 ## kill-active-requests/ 模块
 
