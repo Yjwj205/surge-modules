@@ -91,6 +91,7 @@ console.log("\n[iKuuu][Surge] 参数与请求");
   ok("签到成功", r.notes[0].subtitle === "签到成功", r.notes[0] && r.notes[0].subtitle);
   ok("包含服务器 msg", /1024 MB/.test(r.notes[0].content));
   ok("包含剩余流量", /剩余流量：12\.34 GB/.test(r.notes[0].content), r.notes[0].content);
+  ok("通知带耗时", /⏱ 耗时 \d+ ms/.test(r.notes[0].content), r.notes[0].content);
   const post = r.calls.find((c) => c.type === "post");
   ok("Surge 下 timeout 用秒", post.opts.timeout === 15, String(post.opts.timeout));
   ok("跳过后端证书校验", post.opts.insecure === true);

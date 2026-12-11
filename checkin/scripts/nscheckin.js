@@ -29,6 +29,9 @@ const COOKIE_EXPIRY_KEY = "NS_LOON_COOKIE_EXPIRY";
 const HTTP_TIMEOUT = 20;      // 单次请求超时（秒）
 const RETRY_MAX = 2;          // 失败后额外重试次数
 const RETRY_GAP_MS = 3000;    // 重试间隔（毫秒）
+// 总耗时：脚本启动 → 发通知/画面板，慢在网络还是脚本本身一眼能看出来
+const T0 = Date.now();
+let showTiming = false;
 
 // 精准解析 Loon 传入的 $argument 变量
 if (typeof $argument !== "undefined" && $argument) {
@@ -92,11 +95,18 @@ try {
 
 // 通知统一入口：Surge 下附带 auto-dismiss，到点自动从通知中心消失
 function postNotify(title, subtitle, body) {
+    let text = String(body === undefined || body === null ? "" : body);
+    // 签到流程才带耗时；抓 Cookie 是瞬时动作，不显示
+    if (showTiming) {
+        const ms = Date.now() - T0;
+        text = (text ? text + "\n" : "") + `⏱ 耗时 ${ms} ms`;
+        console.log(`[NS签到] ⏱ 耗时 ${ms} ms`);
+    }
     try {
         if (typeof $environment !== "undefined" && $environment["surge-version"] && autoDismiss) {
-            $notification.post(title, subtitle, body, { "auto-dismiss": true });
+            $notification.post(title, subtitle, text, { "auto-dismiss": true });
         } else {
-            $notification.post(title, subtitle, body);
+            $notification.post(title, subtitle, text);
         }
     } catch (e) {
         console.log("[NS签到] 通知发送失败：" + e);
@@ -109,7 +119,7 @@ function postNotify(title, subtitle, body) {
         else if (/❌|🔴|失败/.test(subtitle)) color = "#FF6B6B";
         panelState = {
             title: PANEL_TITLE,
-            content: (subtitle ? subtitle + "\n" : "") + body,
+            content: (subtitle ? subtitle + "\n" : "") + text,
             icon: PANEL_ICON,
             "icon-color": color
         };
@@ -201,6 +211,9 @@ async function handleCheckin() {
         postNotify("NS签到结果", "❌ 无法签到", msg);
         return;
     }
+
+    // 从这里开始的结果通知都带「⏱ 耗时」（抓 Cookie 的提示不带）
+    showTiming = true;
 
     const url = `https://www.nodeseek.com/api/attendance?random=${useRandomReward}`;
 

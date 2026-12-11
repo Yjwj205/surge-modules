@@ -210,9 +210,12 @@ try {
   }
 
   function finish(subtitle, content) {
-    var text = String(content);
+    var body = String(content);
     var info = expireText();
-    if (info) text += "\n" + info;
+    if (info) body += "\n" + info;
+    // 总耗时：从脚本启动算到发通知/画面板，慢在网络还是脚本本身一眼能看出来
+    var elapsed = Date.now() - T0;
+    var text = (body ? body + "\n" : "") + "⏱ 耗时 " + elapsed + " ms";
 
     if (notifyEnabled) {
       try {
@@ -226,8 +229,8 @@ try {
       }
     }
     console.log("[iKuuu]" + (isPanel ? "[panel]" : "") + " " + subtitle + " | " +
-      text.replace(/\n/g, " / "));
-    console.log("[iKuuu] " + VERSION + " 总耗时 " + (Date.now() - T0) + "ms");
+      body.replace(/\n/g, " / "));
+    console.log("[iKuuu] " + VERSION + " ⏱ 耗时 " + elapsed + " ms");
 
     // 面板模式：除了通知，再把结果画在卡片上（只传 icon / icon-color，不传 style）
     if (isPanel) {

@@ -41,6 +41,8 @@ Surge 的面板图标**只支持 SF Symbol，不能放图片**，所以「二次
 
 > 通知自动消失是 Surge 的内置能力（`auto-dismiss` 为布尔开关，官方固定约 10 秒后删除，不支持自定义时长），脚本发完通知就结束，不会常驻计时。
 
+> **耗时显示（Surge 版）**：签到通知 / 面板正文末尾固定带一行 `⏱ 耗时 X ms`（从脚本启动算到发通知），日志里也有同样格式的一行；请求失败重试时这个数会包含重试等待。
+
 **首次使用**（二选一）：
 1. 保持 `capture=true` → Safari 打开 `https://ikuuu.org` 登录一次 → 抓取成功后可在模块参数里把 `capture` 改成 `false`；
 2. 或在 `cookie` 参数里直接粘贴（支持带 `Cookie:` 前缀）。
@@ -98,6 +100,8 @@ Surge 的面板图标**只支持 SF Symbol，不能放图片**，所以「二次
 
 **手动签到**：策略组页有「⛩️ NodeSeek 签到」信息面板（模块里的 `[Panel]`），点卡片右上角的刷新按钮即执行一次：照常发本地通知，结果同时画在卡片上；也可以在 Surge「脚本」里长按 `NodeSeek-CheckinManual` 运行。
 
+> **耗时显示**：签到结果的通知 / 面板正文末尾固定带一行 `⏱ 耗时 X ms`（脚本启动 → 发通知），日志里也有同样格式的一行；抓 Cookie 的提示不带。请求失败重试时这个数会包含重试等待。
+
 ---
 
 ## 与 Loon 版的差异（转换时改了什么）
@@ -139,9 +143,9 @@ Surge 的面板图标**只支持 SF Symbol，不能放图片**，所以「二次
   - iKuuu 签到（cron）：正常解析参数、发请求、`$done({content})`
   - iKuuu Cookie 抓取：`capture=false` 时正确短路、无请求
   - NodeSeek 抓取 / 签到两条路径均正常执行
-- `node test-ikuuu-surge.js`（53 条断言）：字符串参数解析、`none` 哨兵、`notify=false` 静默、
+- `node test-ikuuu-surge.js`（54 条断言）：字符串参数解析、`none` 哨兵、`notify=false` 静默、
   `requestNode → policy`、秒级超时、`auto-cookie=false`、CK 剩余天数、≤2 天到期提醒与当日去重、
   已过期、TLS 报错、登录页判定、重复签到识别、信息面板（照常通知 + emoji 标题 / icon）、
   先读模式（先 GET 再 POST、加法显示、流量页失败仍照常签到）、抓取通知里的剩余有效期
-- `node test-ns-surge.js`（20 条断言，含超时重试）：NodeSeek 面板签到成功 / 今日已签到 / 500 / 无 Cookie
+- `node test-ns-surge.js`（24 条断言，含超时重试）：NodeSeek 面板签到成功 / 今日已签到 / 500 / 无 Cookie
   四种结果的通知与卡片配色，以及非面板触发时 `$done({})` 不受影响

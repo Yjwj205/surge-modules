@@ -66,6 +66,7 @@ const PANEL = { purpose: "panel", position: "policy-selection", panelName: "NS-C
     ok("返回二次元图标", out.icon === "checkmark.seal.fill" && out["icon-color"] === "#34D399", out.icon + " / " + out["icon-color"]);
     ok("不带 style", out.style === undefined, String(out.style));
     ok("正文含签到结果", /签到成功/.test(out.content || ""), out.content);
+    ok("正文带耗时", /⏱ 耗时 \d+ ms/.test(out.content || ""), out.content);
     ok("自动签到路径请求一次", r.calls.length === 1, String(r.calls.length));
   }
 
