@@ -122,6 +122,21 @@ const PANEL = { purpose: "panel", position: "policy-selection", panelName: "NS-C
     ok("最终报网络异常", r.notes.length === 1 && /网络请求异常/.test(r.notes[0].subtitle), JSON.stringify(r.notes));
   }
 
+  console.log("\n[NodeSeek][Surge] 请求策略（requestNode）");
+  {
+    const r = await run({ argument: ARG, body: JSON.stringify({ message: "签到成功" }) });
+    ok("未填 requestNode 不带 policy", !("policy" in (r.calls[0] || {})), JSON.stringify(r.calls[0] || {}));
+  }
+  {
+    const arg = ARG + "&requestNode=" + encodeURIComponent("自建合集");
+    const r = await run({ argument: arg, body: JSON.stringify({ message: "签到成功" }) });
+    ok("requestNode 映射为 policy", (r.calls[0] || {}).policy === "自建合集", String((r.calls[0] || {}).policy));
+  }
+  {
+    const r = await run({ argument: ARG + "&requestNode=none", body: JSON.stringify({ message: "签到成功" }) });
+    ok("requestNode=none 视为跟随规则", !("policy" in (r.calls[0] || {})), JSON.stringify(r.calls[0] || {}));
+  }
+
   console.log("\n结果：" + pass + " 通过 / " + fail + " 失败\n");
   process.exit(fail ? 1 : 0);
 })();

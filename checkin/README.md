@@ -81,6 +81,7 @@ Surge 的面板图标**只支持 SF Symbol，不能放图片**，所以「二次
 | `ENABLE_CAPTURE` | `true` | 抓取开关：打开后访问 NodeSeek 页面自动抓 Cookie |
 | `NS_COOKIE` | 空 | Cookie，抓取后自动保存在本地，也可手动粘贴 |
 | `RANDOM_REWARD` | `false` | 随机奖励模式 |
+| `requestNode` | 空 | 签到请求走的策略：填 Surge 里已有的策略组/策略名（如 `自建合集`、`兜底组`、`DIRECT`），`none` 或留空跟随规则；签到偶发超时/被 Cloudflare 拦时用它固定节点排查 |
 | `autoDismiss` | `false` | 通知自动消失（Surge 内置约 10 秒，时长不可调）；`false` 为常驻通知中心。需 Surge iOS 5.11.0+ / Mac 5.7.0+ |
 
 **首次使用**：保持 `ENABLE_CAPTURE=true` → Safari 打开 `https://www.nodeseek.com` 并登录，触发一次 `getInfo` 请求即可自动保存 Cookie，之后可关闭抓取。
@@ -89,7 +90,7 @@ Surge 的面板图标**只支持 SF Symbol，不能放图片**，所以「二次
 > `on` 强制抓取、`off` 强制关闭、未设置则跟随模块参数 `ENABLE_CAPTURE`。
 > 模块参数为 `false` 时，运行时 `on` 仍可覆盖。
 > 配套 Scripting 小组件 [签到抓 CK 开关](../scripting/ikuuu-capture-widget/README.md) 可一键切换；
-> 需要先把模块更新到 2026-12-09 版（脚本地址带 `?v=20261209`）。
+> 需要先把模块更新到 2026-12-11 版（脚本地址带 `?v=20261211`）。
 
 > 重复签到说明：NodeSeek 对当天已签到会返回 **HTTP 500 +「今天已完成签到，请勿重复操作」**。脚本已把这种情况识别为「✅ 今日已签到」，不再报错。
 

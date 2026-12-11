@@ -11,6 +11,9 @@ let useRandomReward = false; // 默认关闭随机鸡腿
 // Surge 的 auto-dismiss 是布尔开关（官方固定约 10 秒后消失，不支持自定义秒数）
 // true = 通知自动消失；false = 常驻通知中心。需要 Surge iOS 5.11.0+ / Mac 5.7.0+
 let autoDismiss = false;
+// 请求节点：模块参数 requestNode，填 Surge 里已有的策略组/策略名（如 自建合集 / DIRECT）
+// 留空或 none 则跟随规则；Surge 下映射为 $httpClient 的 policy，Loon 下为 node
+let requestNode = "";
 // Surge 信息面板（[Panel] + script-name）触发时，把最后一条通知同时画到卡片上
 const isPanel = typeof $input !== "undefined" && $input && $input.purpose === "panel";
 let panelState = null;
@@ -55,6 +58,15 @@ if (typeof $argument !== "undefined" && $argument) {
         const randomVal = arg.RANDOM_REWARD !== undefined ? arg.RANDOM_REWARD : arg.random;
         if (randomVal !== undefined) {
             useRandomReward = (randomVal === true || String(randomVal).toLowerCase() === "true");
+        }
+
+        // 请求节点：兼容 requestNode / policy / node 三种写法
+        const nodeVal = arg.requestNode !== undefined ? arg.requestNode
+            : (arg.policy !== undefined ? arg.policy : arg.node);
+        if (nodeVal !== undefined && nodeVal !== null) {
+            requestNode = String(nodeVal).trim();
+            const lc = requestNode.toLowerCase();
+            if (lc === "none" || lc === "undefined" || lc === "false") requestNode = "";
         }
 
         const dismissVal = arg.autoDismiss;
@@ -192,6 +204,10 @@ async function handleCheckin() {
 
     const url = `https://www.nodeseek.com/api/attendance?random=${useRandomReward}`;
 
+    if (requestNode) {
+        console.log(`[NS签到] 📌 请求固定策略：${requestNode}`);
+    }
+
     const headers = {
         "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/134.0.0.0 Safari/537.36",
         "Origin": "https://www.nodeseek.com",
@@ -295,6 +311,13 @@ function fetchPromise(request) {
             url: request.url,
             headers: request.headers || {}
         };
+
+        // 把签到请求固定到指定策略 / 策略组；留空则跟随规则
+        if (requestNode) {
+            const onSurge = typeof $environment !== "undefined" && $environment && !!$environment["surge-version"];
+            if (onSurge) options.policy = requestNode;
+            else options.node = requestNode;
+        }
 
         if (request.timeout) {
             options.timeout = request.timeout;
