@@ -32,8 +32,10 @@ MITM_HOSTS = [
     "feedguess.meituan.com",
     "mop.meituan.com",
     "mt-personalcenter.meituan.com",
-    "assistify.meituan.com",
 ]
+# 不 MITM 的域：assistify 是美团启动时的 Horn 配置服务，MITM 后客户端握手完就挂 20+ 秒
+# （日志：MITM failed ... certificate pinning），导致整场启动卡住；对应的 MT-6 脚本一并丢弃。
+DROP_SCRIPT_HOSTS = ("assistify.meituan.com",)
 MEITUAN_SUFFIX = ("meituan", "sankuai", "dianping", "qcloud")
 
 
@@ -126,6 +128,10 @@ def transform(text):
                 continue
             out.append(line)
         elif section == "[Script]":
+            if any(h in line.replace("\\", "") for h in DROP_SCRIPT_HOSTS):
+                released.append(line)
+                out.append("# 已停用（会拖慢启动）： " + line)
+                continue
             if s and not s.startswith("#") and "script-update-interval" not in s:
                 line = line + ",script-update-interval=86400"
                 script_patched += 1

@@ -3,7 +3,7 @@
   "upstream_name": "美团App 12.67.403",
   "upstream_version": "12.67.403",
   "upstream_updated": "2026-12-11 17:59:51（北京时间）",
-  "synced_at": "2026-12-11 12:55:52",
+  "synced_at": "2026-12-11 13:08:41",
   "released_rules": [
     "DOMAIN-WILDCARD,mquic-*.meituan.com,REJECT,extended-matching",
     "DOMAIN,httpdnsmultiapi.meituan.com,REJECT,extended-matching",
@@ -11,8 +11,9 @@
     "DOMAIN,httpdns.meituan.com,REJECT,extended-matching",
     "DOMAIN,httpdnsvip.meituan.com,REJECT,extended-matching",
     "DOMAIN,dnspod.meituan.httpdns.qcloud.com,REJECT,extended-matching",
-    "DOMAIN,dnspod.meituan.httpdns.start.qcloud.com,REJECT,extended-matching"
+    "DOMAIN,dnspod.meituan.httpdns.start.qcloud.com,REJECT,extended-matching",
+    "MT-6 = type=http-response,pattern=^https?://assistify\\.meituan\\.com/assistant/getAppClientHornConfig,script-path=https://raw.githubusercontent.com/ZenmoFeiShi/Qx/refs/heads/main/MT.js,requires-body=true"
   ],
-  "scripts_patched": 8,
+  "scripts_patched": 7,
   "module_lines": 70
 }
