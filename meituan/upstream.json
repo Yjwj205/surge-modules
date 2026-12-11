@@ -3,7 +3,7 @@
   "upstream_name": "美团App 12.67.403",
   "upstream_version": "12.67.403",
   "upstream_updated": "2026-12-11 17:59:51（北京时间）",
-  "synced_at": "2026-12-11 13:14:06",
+  "synced_at": "2026-12-11 13:15:31",
   "released_rules": [
     "DOMAIN-WILDCARD,mquic-*.meituan.com,REJECT,extended-matching",
     "DOMAIN,httpdnsmultiapi.meituan.com,REJECT,extended-matching",
