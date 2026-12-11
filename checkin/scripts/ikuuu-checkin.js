@@ -215,14 +215,14 @@ try {
     if (info) body += "\n" + info;
     // 总耗时：从脚本启动算到发通知/画面板，慢在网络还是脚本本身一眼能看出来
     var elapsed = Date.now() - T0;
-    var text = (body ? body + "\n" : "") + "⏱ 耗时 " + elapsed + " ms";
+    var title = "iKuuu 签到 · " + elapsed + " ms";
 
     if (notifyEnabled) {
       try {
         if (isSurge && autoDismiss) {
-          $notification.post("iKuuu 签到", subtitle, text, { "auto-dismiss": true });
+          $notification.post(title, subtitle, body, { "auto-dismiss": true });
         } else {
-          $notification.post("iKuuu 签到", subtitle, text);
+          $notification.post(title, subtitle, body);
         }
       } catch (e) {
         console.log("[iKuuu] 通知发送失败：" + e);
@@ -235,14 +235,14 @@ try {
     // 面板模式：除了通知，再把结果画在卡片上（只传 icon / icon-color，不传 style）
     if (isPanel) {
       return $done({
-        title: "🌸 iKuuu 签到",
-        content: subtitle + "\n" + text,
+        title: "🌸 iKuuu 签到 · " + elapsed + " ms",
+        content: subtitle + "\n" + body,
         icon: "sparkles",
         "icon-color": "#FF7AC6"
       });
     }
 
-    $done({ content: subtitle + "\n" + text });
+    $done({ content: subtitle + "\n" + body });
   }
 
   /* ---------- Base64 / UTF-8（站点页面被 base64 包在 var originBody 里） ---------- */

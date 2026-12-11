@@ -95,18 +95,21 @@ try {
 
 // 通知统一入口：Surge 下附带 auto-dismiss，到点自动从通知中心消失
 function postNotify(title, subtitle, body) {
-    let text = String(body === undefined || body === null ? "" : body);
+    const text = String(body === undefined || body === null ? "" : body);
+    let noteTitle = title;
+    let panelTitle = PANEL_TITLE;
     // 签到流程才带耗时；抓 Cookie 是瞬时动作，不显示
     if (showTiming) {
         const ms = Date.now() - T0;
-        text = (text ? text + "\n" : "") + `⏱ 耗时 ${ms} ms`;
+        noteTitle = `${title} · ${ms} ms`;
+        panelTitle = `${PANEL_TITLE} · ${ms} ms`;
         console.log(`[NS签到] ⏱ 耗时 ${ms} ms`);
     }
     try {
         if (typeof $environment !== "undefined" && $environment["surge-version"] && autoDismiss) {
-            $notification.post(title, subtitle, text, { "auto-dismiss": true });
+            $notification.post(noteTitle, subtitle, text, { "auto-dismiss": true });
         } else {
-            $notification.post(title, subtitle, text);
+            $notification.post(noteTitle, subtitle, text);
         }
     } catch (e) {
         console.log("[NS签到] 通知发送失败：" + e);
@@ -118,7 +121,7 @@ function postNotify(title, subtitle, body) {
         if (/⚠️|🟡/.test(subtitle)) color = "#FBBF24";
         else if (/❌|🔴|失败/.test(subtitle)) color = "#FF6B6B";
         panelState = {
-            title: PANEL_TITLE,
+            title: panelTitle,
             content: (subtitle ? subtitle + "\n" : "") + text,
             icon: PANEL_ICON,
             "icon-color": color

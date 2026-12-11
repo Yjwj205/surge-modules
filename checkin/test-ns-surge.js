@@ -62,11 +62,11 @@ const PANEL = { purpose: "panel", position: "policy-selection", panelName: "NS-C
     const r = await run({ argument: ARG, input: PANEL, body: JSON.stringify({ message: "签到成功，获得 1 个鸡腿" }) });
     const out = r.doneCalls[0] || {};
     ok("面板模式照常发通知", r.notes.length === 1, JSON.stringify(r.notes));
-    ok("返回面板标题", out.title === "⛩️ NodeSeek 签到", String(out.title));
+    ok("返回面板标题", /^⛩️ NodeSeek 签到 · \d+ ms$/.test(out.title), String(out.title));
     ok("返回二次元图标", out.icon === "checkmark.seal.fill" && out["icon-color"] === "#34D399", out.icon + " / " + out["icon-color"]);
     ok("不带 style", out.style === undefined, String(out.style));
     ok("正文含签到结果", /签到成功/.test(out.content || ""), out.content);
-    ok("正文带耗时", /⏱ 耗时 \d+ ms/.test(out.content || ""), out.content);
+    ok("标题带耗时", /^NS活动签到 · \d+ ms$/.test(r.notes[0].title), r.notes[0].title);
     ok("自动签到路径请求一次", r.calls.length === 1, String(r.calls.length));
   }
 
