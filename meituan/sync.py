@@ -247,14 +247,30 @@ def main():
         "upstream_name": info["name"],
         "upstream_version": info["version"],
         "upstream_updated": info["updated"],
-        "synced_at": time.strftime("%Y-%m-%d %H:%M:%S"),
+        "synced_at": "",
         "released_rules": released,
         "scripts_patched": patched,
         "module_lines": len(result.splitlines()),
     }
-    with open(STATE_PATH, "w", encoding="utf-8") as f:
-        json.dump(state, f, ensure_ascii=False, indent=2)
-        f.write("\n")
+    # 只有「实质内容」变了才落盘，避免每 6 小时只因为 synced_at 就刷一条提交
+    old_state = {}
+    if os.path.exists(STATE_PATH):
+        try:
+            old_state = json.load(open(STATE_PATH, encoding="utf-8"))
+        except Exception:  # noqa: BLE001
+            old_state = {}
+
+    def strip(d):
+        return {k: v for k, v in d.items() if k != "synced_at"}
+
+    if strip(old_state) != strip(state):
+        state["synced_at"] = time.strftime("%Y-%m-%d %H:%M:%S")
+        with open(STATE_PATH, "w", encoding="utf-8") as f:
+            json.dump(state, f, ensure_ascii=False, indent=2)
+            f.write("\n")
+        log("已更新 upstream.json")
+    else:
+        log("上游状态无变化")
     log("放行 %d 条规则，补 %d 条脚本参数，共 %d 行" % (len(released), patched, len(result.splitlines())))
     return 0
 
