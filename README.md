@@ -16,6 +16,8 @@ Surge 模块与脚本合集。
 | [`chinamobile/`](chinamobile/README.md) | 中国移动 App 去广告（Loon `ChinaMobile.lpx` 移植；27 个开关用 `1`/`0` 控制） |
 | [`jdpure/`](jdpure/README.md) | 京东去广告与界面极致精简：镜像 Hey-sayiwanna 的 `JDPure.sgmodule`，脚本自托管、自动跟随上游 |
 | [`pcdn-block/`](pcdn-block/README.md) | PCDN 拦截：DuoJLa `PCDN-Block.list` 转 Surge（78 条，规则集 / 模块两种用法） |
+| [`meituan/`](meituan/README.md) | 美团 App 净化版：上游去广告规则 + 放行 HTTPDNS/QUIC、MITM 收窄（减少启动卡顿） |
+| [`httpdns/`](httpdns/README.md) | HTTPDNS 拦截器·放行美团自用副本：基线对齐本机 157 条生效规则，仅把美团 HTTPDNS 改为放行 |
 | 根目录 | 网络状态面板等自用模块（`net-status.*`） |
 
 ## surge-new（可莉插件转换模块）

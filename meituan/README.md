@@ -1,0 +1,37 @@
+# 美团 App 净化版
+
+上游：[muktsoen/SurgeRules · MT.sgmodule](https://github.com/muktsoen/SurgeRules/blob/main/MT.sgmodule)（由 `ZenmoFeiShi/Qx` 的 `MT.snippet` 自动转换）
+
+安装：`https://raw.githubusercontent.com/Yjwj205/surge-modules/main/meituan/meituan-lite.sgmodule`
+
+## 改了什么
+
+去广告、界面净化（首页视频/小团 tab、个人中心交叉推荐、搜索热词、开屏图、购物车 banner）全部保留，只动了三处：
+
+| 项目 | 上游 | 本版 | 原因 |
+|---|---|---|---|
+| `httpdns*.meituan.com` 6 条 REJECT | 拦截 | 注释掉 | 拦截后美团拿不到预解析 IP，每个域名都要现走一遍 DoH（实测冷查 67–85ms／个），且部分域名被解析到外省节点后连接被 RST，触发重试 |
+| `DOMAIN-WILDCARD,mquic-*.meituan.com` | 拦截 | 注释掉 | 阻断 QUIC 后 App 要先握手失败再回退 TCP，弱网多一个来回 |
+| `[MITM]` hostname | 7 个域（含 httpdns） | 5 个域 | httpdns 本来就被拦，留在 MITM 里只是白解密 |
+
+另外给 8 条脚本补了 `script-update-interval=86400`。
+
+## 注意
+
+- 想恢复上游行为：把对应行行首的 `#` 去掉即可
+- **单靠本模块放不开美团 HTTPDNS**：`HTTPDNS拦截器` 里还有 3 条显式的 `DOMAIN,httpdns*.meituan.com,REJECT` 和 `DOMAIN-KEYWORD,httpdns,REJECT`，需要配套用 [`../httpdns/httpdns-blocker-lite.sgmodule`](../httpdns/httpdns-blocker-lite.sgmodule)，并停用原版 `HTTPDNS拦截器`
+- 安装本模块后请停用原版 `美团App 12.67.403`，否则旧模块的 httpdns 拦截仍然生效
+
+## 实测依据
+
+2026-12-11 20:21 手机（贵阳电信）Surge 日志：
+
+```
+20:21:33  9 次连接 httpdnsmultiapivip.meituan.com → REJECT
+DNS  mrn.meituan.net 78.7ms / p0 75.9ms / p1 74.2ms / lx0 67.3ms / h 74.9ms
+h.meituan.com     → 101.50.8.134 (北京电信)  → Connection reset
+lx0.meituan.com   → 101.236.69.71 (北京联通) → Connection reset
+p14.d.meituan.net → 101.236.9.23  (北京联通) → Connection reset
+```
+
+本机正确节点是贵州电信 `119.0.64.x / 111.124.192.x`。
