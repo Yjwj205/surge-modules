@@ -174,6 +174,36 @@ def build_header(info):
     ]
 
 
+def self_check(text):
+    """上线前自检：确认本仓库的改动没有被上游“打回原形”。
+
+    返回问题列表；非空时调用方拒绝写入文件，让 Actions 变红，人能看到。
+    """
+    problems = []
+    in_rule = False
+    for raw in text.splitlines():
+        s = raw.strip()
+        if s.startswith("[") and s.endswith("]"):
+            in_rule = s == "[Rule]"
+            continue
+        if not s or s.startswith("#"):
+            continue
+        if in_rule and is_released_rule(s):
+            problems.append("仍有生效的美团 HTTPDNS 拦截：%s" % s)
+        if any(h in s.replace("\\", "") for h in DROP_SCRIPT_HOSTS):
+            problems.append("仍有生效的 assistify 脚本：%s" % s[:90])
+
+    m = re.search(r"^hostname\s*=\s*%APPEND%\s*(.+)$", text, re.M)
+    got = [x.strip() for x in m.group(1).split(",")] if m else []
+    if got != MITM_HOSTS:
+        problems.append("MITM 名单与预期不一致：%s" % got)
+
+    for sec in ("[Rule]", "[Script]", "[MITM]"):
+        if sec not in text:
+            problems.append("缺少段落 %s" % sec)
+    return problems
+
+
 def main():
     local = os.environ.get("MEITUAN_LOCAL")
     if local:
@@ -194,6 +224,13 @@ def main():
 
     if len(released) < 5:
         log("警告：只识别到 %d 条待放行规则，上游结构可能变了，但仍按规则生成" % len(released))
+
+    problems = self_check(result)
+    if problems:
+        log("自检失败，拒绝覆盖现有模块：")
+        for p in problems:
+            log("  - " + p)
+        return 1
 
     old = ""
     if os.path.exists(MODULE_PATH):
