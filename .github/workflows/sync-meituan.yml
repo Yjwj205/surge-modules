@@ -1,0 +1,44 @@
+name: 同步美团净化版（跟随上游）
+
+# 每 6 小时拉一次 muktsoen/SurgeRules 的 MT.sgmodule：
+# 上游有变化 → 用 meituan/sync.py 重新生成 meituan/meituan-lite.sgmodule 并提交
+# 上游不可达 / 结构变化 → 保持现有模块不动（已装模块不受影响）
+# 也可以在本页手动 Run workflow。
+
+on:
+  schedule:
+    - cron: "37 */6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sync-meituan
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: 重新生成模块
+        run: python3 meituan/sync.py
+
+      - name: 有变化就提交
+        run: |
+          if [ -z "$(git status --porcelain meituan)" ]; then
+            echo "上游没有变化，跳过提交"
+            exit 0
+          fi
+          VER=$(python3 -c "import json;print(json.load(open('meituan/upstream.json'))['upstream_version'] or 'unknown')")
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A meituan
+          git commit -m "同步上游美团模块 v${VER}"
+          git push || { git pull -q --rebase && git push; }

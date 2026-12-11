@@ -1,17 +1,23 @@
 #!name=美团App 净化版（自用）
-#!desc=基于 muktsoen/SurgeRules MT.sgmodule 改写：广告拦截与界面净化全保留，放行 HTTPDNS 与 QUIC，MITM 收窄到真正需要改包的域
-#!author=改自 TG@ZenMoFiShi / muktsoen
+#!desc=自动跟随 muktsoen/SurgeRules（当前 v12.67.403 / 2026-12-11 17:59:51（北京时间））：去广告与界面净化全保留，仅放行 httpdns*.meituan.com 与 mquic（避免启动卡顿），MITM 收窄到 5 个域
+#!author=上游 TG@ZenMoFiShi（muktsoen 转换）；本仓库自动改写
+#!homepage=https://github.com/muktsoen/SurgeRules
+# 自动生成，请勿手改 —— 改动请提到 meituan/sync.py
 
 [Rule]
-# === 广告 / 统计域名拦截（保留原版）===
 DOMAIN,shark-mt.meituan.com,REJECT,extended-matching
 DOMAIN,shark-default.meituan.com,REJECT,extended-matching
 DOMAIN,shark-dp.meituan.com,REJECT,extended-matching
 DOMAIN,shark-ps.meituan.com,REJECT,extended-matching
 DOMAIN,shark-wm.sankuai.com,REJECT,extended-matching
 DOMAIN,shark.dianping.com,REJECT,extended-matching
-
-# === 广告 / 统计 IP 段（带 no-resolve，不会额外触发 DNS 查询；保留原版）===
+# 已放行： DOMAIN-WILDCARD,mquic-*.meituan.com,REJECT,extended-matching
+# 已放行： DOMAIN,httpdnsmultiapi.meituan.com,REJECT,extended-matching
+# 已放行： DOMAIN,httpdnsmultiapivip.meituan.com,REJECT,extended-matching
+# 已放行： DOMAIN,httpdns.meituan.com,REJECT,extended-matching
+# 已放行： DOMAIN,httpdnsvip.meituan.com,REJECT,extended-matching
+# 已放行： DOMAIN,dnspod.meituan.httpdns.qcloud.com,REJECT,extended-matching
+# 已放行： DOMAIN,dnspod.meituan.httpdns.start.qcloud.com,REJECT,extended-matching
 IP-CIDR,202.90.108.13/32,REJECT,no-resolve
 IP-CIDR,202.90.110.46/32,REJECT,no-resolve
 IP-CIDR,202.90.108.69/32,REJECT,no-resolve
@@ -46,21 +52,6 @@ IP-CIDR6,2405:1480:1000:3::1e/128,REJECT,no-resolve
 IP-CIDR6,2405:1480:1000:4::15/128,REJECT,no-resolve
 IP-CIDR6,2402:4e00:40:40::2:373/128,REJECT,no-resolve
 
-# === HTTPDNS：默认放行 ===
-# 原版把 httpdns*.meituan.com 全 REJECT。后果：美团拿不到预解析 IP，每个域名都要现走一遍
-# DoH（实测冷查 67–85ms／个），部分域名还会被解析到外省/跨运营商节点然后被 RST，触发重试。
-# 若发现放开后漏广告（广告走 IP 直连绕过域名规则），把下面几行行首的 # 去掉即可恢复拦截。
-#DOMAIN,httpdnsmultiapi.meituan.com,REJECT,extended-matching
-#DOMAIN,httpdnsmultiapivip.meituan.com,REJECT,extended-matching
-#DOMAIN,httpdns.meituan.com,REJECT,extended-matching
-#DOMAIN,httpdnsvip.meituan.com,REJECT,extended-matching
-#DOMAIN,dnspod.meituan.httpdns.qcloud.com,REJECT,extended-matching
-#DOMAIN,dnspod.meituan.httpdns.start.qcloud.com,REJECT,extended-matching
-
-# === QUIC：默认放行 ===
-# 阻断 QUIC 后 App 会先握手失败再回退 TCP，弱网下多一个来回；实测收益不明显就让它走。
-#DOMAIN-WILDCARD,mquic-*.meituan.com,REJECT,extended-matching
-
 [Script]
 MT-1 = type=http-response,pattern=^https?://apimobile\.meituan\.com/aggroup/indexTab,script-path=https://raw.githubusercontent.com/ZenmoFeiShi/Qx/refs/heads/main/MT.js,requires-body=true,script-update-interval=86400
 MT-2 = type=http-response,pattern=^https?://feedguess\.meituan\.com/lycoris/scene/(gwc_feed1_2265|personalcenter_2154)(\?|$),script-path=https://raw.githubusercontent.com/ZenmoFeiShi/Qx/refs/heads/main/MT.js,requires-body=true,script-update-interval=86400
@@ -72,5 +63,8 @@ MT-7 = type=http-response,pattern=^https?://mop\.meituan\.com/mop/entry/shopping
 MT-8 = type=http-response,pattern=^https?://mop\.meituan\.com/api/entryModule/startupPicture,script-path=https://raw.githubusercontent.com/ZenmoFeiShi/Qx/refs/heads/main/MT.js,requires-body=true,script-update-interval=86400
 
 [MITM]
-# 只保留真正要改响应体的域名；httpdns 那几个本来就被拦，留在 MITM 里只是白解密
 hostname = %APPEND% apimobile.meituan.com, feedguess.meituan.com, mop.meituan.com, mt-personalcenter.meituan.com, assistify.meituan.com
+
+# 转换告警：以下 Qx 行未能自动转换，请人工检查
+# 未转换：^https?:\/\/(httpdns|httpdnsvip|httpdnsmultiapi|httpdnsmultiapivip)\.meituan\.com\/ url reject
+# 未转换：^http:\/\/103\.37\.155\.60\/fetch url reject

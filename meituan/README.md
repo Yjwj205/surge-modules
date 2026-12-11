@@ -4,6 +4,16 @@
 
 安装：`https://raw.githubusercontent.com/Yjwj205/surge-modules/main/meituan/meituan-lite.sgmodule`
 
+## 自动跟随上游
+
+`sync.py` 每 6 小时（`.github/workflows/sync-meituan.yml`，`37 */6 * * *`）拉一次上游 `MT.sgmodule`，按下面的「减法」重新生成模块并提交；上游不可达或结构变化就保持现有文件不动。
+
+- 想改行为：改 `sync.py`（不是直接改 `.sgmodule`，它是自动生成的，会被覆盖）
+- 手动跑一次：`python3 meituan/sync.py`（本地可加 `MEITUAN_LOCAL=<文件路径>` 用本地副本测试）
+- 当前同步状态：`upstream.json`（版本号、上游更新时间、被放行的规则清单）
+
+Surge 里模块是按 URL 追踪的，所以上游版本号变了也不用重新安装——刷新模块/等自动更新即可，模块名保持「美团App 净化版（自用）」不变。
+
 ## 改了什么
 
 去广告、界面净化（首页视频/小团 tab、个人中心交叉推荐、搜索热词、开屏图、购物车 banner）全部保留，只动了三处：

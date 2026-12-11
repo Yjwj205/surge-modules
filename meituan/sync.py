@@ -1,0 +1,220 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""跟随 muktsoen/SurgeRules 的 MT.sgmodule，生成本仓库的美团净化版模块。
+
+上游每天自动同步 ZenmoFeiShi/Qx 的 MT.snippet，这里只做「减法」，不改上游任何净化逻辑：
+  1. 放行美团自家 HTTPDNS（上游 REJECT → 注释掉，写进「已放行」列表）
+  2. 放行 mquic-*.meituan.com（不阻断 QUIC）
+  3. [MITM] 收窄到真正需要改响应体的 5 个域
+  4. [Script] 补 script-update-interval=86400（上游没写，Surge 默认会频繁回源）
+
+上游取不到 / 结构变了就保持现有文件不动，退出码 0，不让 Actions 变红。
+只依赖标准库；GitHub Actions 和本地都能跑。
+"""
+
+import json
+import os
+import re
+import sys
+import time
+import urllib.request
+
+ROOT = os.path.dirname(os.path.abspath(__file__))
+MODULE_PATH = os.path.join(ROOT, "meituan-lite.sgmodule")
+STATE_PATH = os.path.join(ROOT, "upstream.json")
+
+UPSTREAM_URL = "https://raw.githubusercontent.com/muktsoen/SurgeRules/main/MT.sgmodule"
+UA = "meituan-module-sync/1.0 (+https://github.com/Yjwj205/surge-modules)"
+
+MODULE_NAME = "美团App 净化版（自用）"
+MITM_HOSTS = [
+    "apimobile.meituan.com",
+    "feedguess.meituan.com",
+    "mop.meituan.com",
+    "mt-personalcenter.meituan.com",
+    "assistify.meituan.com",
+]
+MEITUAN_SUFFIX = ("meituan", "sankuai", "dianping", "qcloud")
+
+
+def log(m):
+    print(m, flush=True)
+
+
+def http_get(url, tries=4):
+    last = None
+    for i in range(tries):
+        try:
+            req = urllib.request.Request(url, headers={"User-Agent": UA, "Cache-Control": "no-cache"})
+            with urllib.request.urlopen(req, timeout=40) as r:
+                return r.read().decode("utf-8")
+        except Exception as e:  # noqa: BLE001
+            last = e
+            time.sleep(2 * (i + 1))
+    raise RuntimeError("下载失败 %s: %s" % (url, last))
+
+
+def parse_header(lines):
+    """提取上游头部信息。"""
+    info = {"name": "", "desc": "", "author": "", "updated": "", "version": ""}
+    for l in lines:
+        s = l.strip()
+        if s.startswith("#!name="):
+            info["name"] = s[len("#!name="):].strip()
+        elif s.startswith("#!desc="):
+            info["desc"] = s[len("#!desc="):].strip()
+        elif s.startswith("#!author="):
+            info["author"] = s[len("#!author="):].strip()
+        elif "更新时间" in s:
+            info["updated"] = s.split("更新时间：")[-1].strip()
+    m = re.search(r"(\d+(?:\.\d+)+)", info["name"])
+    if m:
+        info["version"] = m.group(1)
+    return info
+
+
+def is_released_rule(line):
+    """判断这条规则是否属于「本仓库要放行」的部分。"""
+    low = line.strip().lower()
+    if not low or low.startswith("#"):
+        return False
+    if low.startswith("domain-wildcard") and "mquic" in low and any(k in low for k in MEITUAN_SUFFIX):
+        return True
+    if not low.startswith("domain,"):
+        return False
+    if "httpdns" not in low:
+        return False
+    return any(k in low for k in MEITUAN_SUFFIX)
+
+
+def transform(text):
+    lines = text.replace("\r\n", "\n").split("\n")
+    info = parse_header(lines)
+
+    if "[Rule]" not in [l.strip() for l in lines]:
+        raise RuntimeError("上游结构异常：找不到 [Rule]")
+
+    out = []
+    section = None
+    released = []
+    script_patched = 0
+
+    header_done = False
+    for raw in lines:
+        line = raw.rstrip()
+        s = line.strip()
+
+        if s.startswith("[") and s.endswith("]"):
+            if not header_done:
+                out.extend(build_header(info))
+                header_done = True
+            section = s
+            out.append(s)
+            continue
+
+        if section is None:
+            continue  # 上游头部丢掉，稍后统一生成
+
+        if section == "[Rule]":
+            if is_released_rule(line):
+                released.append(line)
+                out.append("# 已放行： " + line)
+            else:
+                out.append(line)
+        elif section == "[MITM]":
+            if s.lower().startswith("hostname"):
+                continue
+            out.append(line)
+        elif section == "[Script]":
+            if s and not s.startswith("#") and "script-update-interval" not in s:
+                line = line + ",script-update-interval=86400"
+                script_patched += 1
+            out.append(line)
+        else:
+            out.append(line)
+
+    if not header_done:
+        out = build_header(info) + out
+
+    # [MITM] 段补齐（上游没有该段时）
+    text_out = "\n".join(out)
+    if "[MITM]" not in text_out:
+        text_out += "\n\n[MITM]\n"
+    # 把 hostname 插到 [MITM] 段开头
+    parts = text_out.split("\n")
+    idx = next(i for i, l in enumerate(parts) if l.strip() == "[MITM]")
+    parts.insert(idx + 1, "hostname = %APPEND% " + ", ".join(MITM_HOSTS))
+    text_out = "\n".join(parts)
+    text_out = re.sub(r"\n{3,}", "\n\n", text_out).rstrip() + "\n"
+
+    return text_out, info, released, script_patched
+
+
+def build_header(info):
+    up = []
+    if info["version"]:
+        up.append("v" + info["version"])
+    if info["updated"]:
+        up.append(info["updated"])
+    upstr = " / ".join(up) or "未知版本"
+    return [
+        "#!name=" + MODULE_NAME,
+        "#!desc=自动跟随 muktsoen/SurgeRules（当前 %s）：去广告与界面净化全保留，"
+        "仅放行 httpdns*.meituan.com 与 mquic（避免启动卡顿），MITM 收窄到 5 个域" % upstr,
+        "#!author=上游 TG@ZenMoFiShi（muktsoen 转换）；本仓库自动改写",
+        "#!homepage=https://github.com/muktsoen/SurgeRules",
+        "# 自动生成，请勿手改 —— 改动请提到 meituan/sync.py",
+        "",
+    ]
+
+
+def main():
+    local = os.environ.get("MEITUAN_LOCAL")
+    if local:
+        text = open(local, encoding="utf-8").read()
+        log("读取本地上游文件：%s" % local)
+    else:
+        try:
+            text = http_get(UPSTREAM_URL)
+        except Exception as e:  # noqa: BLE001
+            log("上游不可达，保持现有模块不动：%s" % e)
+            return 0
+
+    try:
+        result, info, released, patched = transform(text)
+    except Exception as e:  # noqa: BLE001
+        log("转型失败，保持现有模块不动：%s" % e)
+        return 0
+
+    if len(released) < 5:
+        log("警告：只识别到 %d 条待放行规则，上游结构可能变了，但仍按规则生成" % len(released))
+
+    old = ""
+    if os.path.exists(MODULE_PATH):
+        old = open(MODULE_PATH, encoding="utf-8").read()
+    if old != result:
+        with open(MODULE_PATH, "w", encoding="utf-8") as f:
+            f.write(result)
+        log("已更新 %s" % os.path.relpath(MODULE_PATH, ROOT))
+    else:
+        log("模块无变化")
+
+    state = {
+        "upstream_url": UPSTREAM_URL,
+        "upstream_name": info["name"],
+        "upstream_version": info["version"],
+        "upstream_updated": info["updated"],
+        "synced_at": time.strftime("%Y-%m-%d %H:%M:%S"),
+        "released_rules": released,
+        "scripts_patched": patched,
+        "module_lines": len(result.splitlines()),
+    }
+    with open(STATE_PATH, "w", encoding="utf-8") as f:
+        json.dump(state, f, ensure_ascii=False, indent=2)
+        f.write("\n")
+    log("放行 %d 条规则，补 %d 条脚本参数，共 %d 行" % (len(released), patched, len(result.splitlines())))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
