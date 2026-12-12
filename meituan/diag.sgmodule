@@ -6,4 +6,4 @@
 MT-DIAG = type=http-response,pattern=^https?://,script-path=https://raw.githubusercontent.com/Yjwj205/surge-modules/main/meituan/diag.js,requires-body=true
 
 [MITM]
-hostname = %APPEND% apimobile.meituan.com, mop.meituan.com, mt-personalcenter.meituan.com, feedguess.meituan.com, portal-portm.meituan.com, gaea.meituan.com, lx0.meituan.com, oneservice.meituan.com, cem.meituan.com
+hostname = %APPEND% apimobile.meituan.com, mop.meituan.com, mt-personalcenter.meituan.com, feedguess.meituan.com, portal-portm.meituan.com, gaea.meituan.com, lx0.meituan.com, oneservice.meituan.com, cem.meituan.com, h.meituan.com, p.meituan.com, i.meituan.com, wmapi-mt.meituan.com, alita.waimai.meituan.com, market.waimai.meituan.com
