@@ -40,13 +40,17 @@ DROP_SCRIPT_HOSTS = ("assistify.meituan.com",)
 # httpdnsmultiapivip.meituan.com → 103.37.152.224、httpdnsvip.meituan.com → 103.37.155.60 就落在这里，
 # 按 IP 拦会把 HTTPDNS 的「按 IP 直连」请求也打死（日志实证：Rule matched IP-CIDR 103.37.152.224/32）。
 # 同一批 IP 还承载正常接口/图片，拦了弊大于利，统一放行。
-DROP_IP_CIDRS = (
-    "101.50.8.64/32",
-    "103.63.160.64/32",
-    "103.63.160.69/32",
-    "103.37.155.60/32",
-    "103.37.155.77/32",
-    "103.37.152.224/32",
+# 不能按 IP 拦的网段：这些是美团/点评自家的网络（上海联通 AS17621），
+# 既跑广告也跑正常接口，App 用 HTTPDNS 拿到 IP 后会「按 IP 直连」，
+# 按 IP 拦会直接把正常请求打死（日志实证：评价页打开瞬间，
+# 8 条 TCP 202.90.110.46/202.90.108.13:443 全被 REJECT）。
+MEITUAN_IP_PREFIXES = (
+    "202.90.",       # 点评主网段（m.dianping.com → 202.90.108.5/110.13）
+    "203.76.217.",   # 同上，上海联通
+    "103.202.146.",  # 同上
+    "101.50.8.",     # 美团网关（h.meituan.com → 101.50.8.134）
+    "103.63.160.",   # 美团 CDN/网关
+    "103.37.15",     # 美团 API 网关（103.37.152.x / 155.x，含 httpdns 服务端）
 )
 MEITUAN_SUFFIX = ("meituan", "sankuai", "dianping", "qcloud")
 
@@ -130,7 +134,7 @@ def transform(text):
             continue  # 上游头部丢掉，稍后统一生成
 
         if section == "[Rule]":
-            if s.startswith("IP-CIDR,") and s.split(",")[1].strip() in DROP_IP_CIDRS:
+            if s.startswith("IP-CIDR,") and s.split(",")[1].strip().startswith(MEITUAN_IP_PREFIXES):
                 released.append(line)
                 out.append("# 已放行（美团网关 IP，拦了会伤正常流量）： " + line)
             elif is_released_rule(line):
@@ -207,7 +211,7 @@ def self_check(text):
             problems.append("仍有生效的美团 HTTPDNS 拦截：%s" % s)
         if any(h in s.replace("\\", "") for h in DROP_SCRIPT_HOSTS):
             problems.append("仍有生效的 assistify 脚本：%s" % s[:90])
-        if s.startswith("IP-CIDR,") and s.split(",")[1].strip() in DROP_IP_CIDRS:
+        if s.startswith("IP-CIDR,") and s.split(",")[1].strip().startswith(MEITUAN_IP_PREFIXES):
             problems.append("仍有生效的美团网关 IP 拦截：%s" % s)
 
     m = re.search(r"^hostname\s*=\s*%APPEND%\s*(.+)$", text, re.M)

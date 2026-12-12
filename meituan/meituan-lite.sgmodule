@@ -18,22 +18,22 @@ DOMAIN,shark.dianping.com,REJECT,extended-matching
 # 已放行： DOMAIN,httpdnsvip.meituan.com,REJECT,extended-matching
 # 已放行： DOMAIN,dnspod.meituan.httpdns.qcloud.com,REJECT,extended-matching
 # 已放行： DOMAIN,dnspod.meituan.httpdns.start.qcloud.com,REJECT,extended-matching
-IP-CIDR,202.90.108.13/32,REJECT,no-resolve
-IP-CIDR,202.90.110.46/32,REJECT,no-resolve
-IP-CIDR,202.90.108.69/32,REJECT,no-resolve
-IP-CIDR,202.90.110.45/32,REJECT,no-resolve
-IP-CIDR,202.90.108.68/32,REJECT,no-resolve
-IP-CIDR,202.90.110.48/32,REJECT,no-resolve
-IP-CIDR,202.90.108.67/32,REJECT,no-resolve
-IP-CIDR,202.90.110.36/32,REJECT,no-resolve
-IP-CIDR,202.90.108.54/32,REJECT,no-resolve
-IP-CIDR,202.90.108.55/32,REJECT,no-resolve
-IP-CIDR,203.76.217.51/32,REJECT,no-resolve
-IP-CIDR,203.76.217.53/32,REJECT,no-resolve
-IP-CIDR,203.76.217.241/32,REJECT,no-resolve
-IP-CIDR,203.76.217.243/32,REJECT,no-resolve
-IP-CIDR,103.202.146.30/32,REJECT,no-resolve
-IP-CIDR,103.202.146.49/32,REJECT,no-resolve
+# 已放行（美团网关 IP，拦了会伤正常流量）： IP-CIDR,202.90.108.13/32,REJECT,no-resolve
+# 已放行（美团网关 IP，拦了会伤正常流量）： IP-CIDR,202.90.110.46/32,REJECT,no-resolve
+# 已放行（美团网关 IP，拦了会伤正常流量）： IP-CIDR,202.90.108.69/32,REJECT,no-resolve
+# 已放行（美团网关 IP，拦了会伤正常流量）： IP-CIDR,202.90.110.45/32,REJECT,no-resolve
+# 已放行（美团网关 IP，拦了会伤正常流量）： IP-CIDR,202.90.108.68/32,REJECT,no-resolve
+# 已放行（美团网关 IP，拦了会伤正常流量）： IP-CIDR,202.90.110.48/32,REJECT,no-resolve
+# 已放行（美团网关 IP，拦了会伤正常流量）： IP-CIDR,202.90.108.67/32,REJECT,no-resolve
+# 已放行（美团网关 IP，拦了会伤正常流量）： IP-CIDR,202.90.110.36/32,REJECT,no-resolve
+# 已放行（美团网关 IP，拦了会伤正常流量）： IP-CIDR,202.90.108.54/32,REJECT,no-resolve
+# 已放行（美团网关 IP，拦了会伤正常流量）： IP-CIDR,202.90.108.55/32,REJECT,no-resolve
+# 已放行（美团网关 IP，拦了会伤正常流量）： IP-CIDR,203.76.217.51/32,REJECT,no-resolve
+# 已放行（美团网关 IP，拦了会伤正常流量）： IP-CIDR,203.76.217.53/32,REJECT,no-resolve
+# 已放行（美团网关 IP，拦了会伤正常流量）： IP-CIDR,203.76.217.241/32,REJECT,no-resolve
+# 已放行（美团网关 IP，拦了会伤正常流量）： IP-CIDR,203.76.217.243/32,REJECT,no-resolve
+# 已放行（美团网关 IP，拦了会伤正常流量）： IP-CIDR,103.202.146.30/32,REJECT,no-resolve
+# 已放行（美团网关 IP，拦了会伤正常流量）： IP-CIDR,103.202.146.49/32,REJECT,no-resolve
 # 已放行（美团网关 IP，拦了会伤正常流量）： IP-CIDR,101.50.8.64/32,REJECT,no-resolve
 # 已放行（美团网关 IP，拦了会伤正常流量）： IP-CIDR,103.63.160.64/32,REJECT,no-resolve
 # 已放行（美团网关 IP，拦了会伤正常流量）： IP-CIDR,103.63.160.69/32,REJECT,no-resolve
