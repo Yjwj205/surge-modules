@@ -29,7 +29,7 @@ UPSTREAM_URL = "https://raw.githubusercontent.com/muktsoen/SurgeRules/main/MT.sg
 UA = "meituan-module-sync/2.0 (+https://github.com/Yjwj205/surge-modules)"
 
 # 保留上游的 [MITM]，只去掉 httpdns 那两个（它们已经 DIRECT，不再需要解密）
-MITM_DROP = ("httpdns.meituan.com", "httpdnsmultiapi.meituan.com")
+MITM_DROP = ("httpdns.meituan.com", "httpdnsmultiapi.meituan.com", "assistify.meituan.com")
 
 # 放行：美团自家 HTTPDNS（按域名）
 ALLOW_HTTPDNS_DOMAINS = (
@@ -43,13 +43,6 @@ ALLOW_HTTPDNS_DOMAINS = (
 
 # 放行：美团/点评自有网段（上海联通 AS17621 点评主网 + 美团网关/CDN 段）。
 # 这些段既跑广告也跑正常接口，App 按 IP 直连时按 /32 拦会打死正常请求。
-# 取代上游 MT-1：同一个请求上 Surge 只会跑一条 http-response 脚本，
-# 所以把「清 AI 小团 + 记录结构」合并进我们自己的脚本，路径固定在本仓库。
-OURS_SCRIPT_NAME = "MT-HOME"
-OURS_SCRIPT = ("%s = type=http-response,pattern=^https?://apimobile\\.meituan\\.com/aggroup/indexTab,"
-               "script-path=https://raw.githubusercontent.com/Yjwj205/surge-modules/main/meituan/mt-home.js,"
-               "requires-body=true" % OURS_SCRIPT_NAME)
-
 MEITUAN_IP_PREFIXES = (
     "202.90.",
     "203.76.217.",
@@ -167,9 +160,8 @@ def transform(text):
                 out.append("# 已放行（美团/点评自有网段，按 IP 拦会伤正常请求）： " + s)
                 continue
 
-        if section == "[Script]" and s.startswith("MT-1 ="):
-            out.append("# 已被本仓库脚本取代： " + s)
-            out.append(OURS_SCRIPT)
+        if section == "[Script]" and "assistify" in s.replace("\\", "") and not s.startswith("#"):
+            out.append("# 已停用（小团那套，先放出来测流畅度）： " + s)
             continue
 
         if section == "[MITM]" and s.lower().startswith("hostname"):
@@ -209,10 +201,11 @@ def self_check(text):
         if sec not in text:
             problems.append("缺少段落 %s" % sec)
     # 上游的 8 个脚本必须都在（去广告/清小团就靠它们）
-    if OURS_SCRIPT_NAME not in text:
-        problems.append("缺少本仓库首页脚本 %s" % OURS_SCRIPT_NAME)
-    if text.count("type=http-response") < 8:
-        problems.append("脚本数量不对：上游应有 8 条 http-response 脚本")
+    if text.count("type=http-response") < 7:
+        problems.append("脚本数量不对：应有 7 条（上游 8 条去掉 assistify 那条）")
+    for l in text.splitlines():
+        if l.strip().lower().startswith("hostname") and "assistify.meituan.com" in l:
+            problems.append("assistify 又回到了 MITM 名单")
     return problems
 
 
