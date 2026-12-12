@@ -22,6 +22,7 @@ Surge 里模块是按 URL 追踪的，所以上游版本号变了也不用重新
 |---|---|---|---|
 | `httpdns*.meituan.com` 6 条 REJECT | 拦截 | 注释掉 | 拦截后美团拿不到预解析 IP，每个域名都要现走一遍 DoH（实测冷查 67–85ms／个），且部分域名被解析到外省节点后连接被 RST，触发重试 |
 | `DOMAIN-WILDCARD,mquic-*.meituan.com` | 拦截 | 注释掉 | 阻断 QUIC 后 App 要先握手失败再回退 TCP，弱网多一个来回 |
+| 6 条美团网关 IP 的 `IP-CIDR … REJECT` | 拦截 | 放行 | `101.50.8.64`、`103.63.160.64/69`、`103.37.155.60/77`、`103.37.152.224` 落在美团自己的网关/CDN 段上——`httpdnsmultiapivip.meituan.com` 就解析到 `103.37.152.224`、`httpdnsvip.meituan.com` 到 `103.37.155.60`，按 IP 拦会把 HTTPDNS 的「按 IP 直连」请求一起打死，同段还承载正常接口/图片 |
 | `[MITM]` hostname | 7 个域（含 httpdns） | 4 个域 | httpdns 本来就被拦，留在 MITM 里只是白解密 |
 | `MT-6`（assistify 的 Horn 配置） | 启用 | 停用 | 该域 MITM 后客户端握手完就挂 20+ 秒（`MITM failed … certificate pinning`），整场启动一起卡住；省的是「AI 技能位」这种小东西，不值 |
 

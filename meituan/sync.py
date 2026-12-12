@@ -36,6 +36,18 @@ MITM_HOSTS = [
 # 不 MITM 的域：assistify 是美团启动时的 Horn 配置服务，MITM 后客户端握手完就挂 20+ 秒
 # （日志：MITM failed ... certificate pinning），导致整场启动卡住；对应的 MT-6 脚本一并丢弃。
 DROP_SCRIPT_HOSTS = ("assistify.meituan.com",)
+# 不能按 IP 拦的地址：这些 IP 本身是美团自己的 L7 网关/CDN 段，
+# httpdnsmultiapivip.meituan.com → 103.37.152.224、httpdnsvip.meituan.com → 103.37.155.60 就落在这里，
+# 按 IP 拦会把 HTTPDNS 的「按 IP 直连」请求也打死（日志实证：Rule matched IP-CIDR 103.37.152.224/32）。
+# 同一批 IP 还承载正常接口/图片，拦了弊大于利，统一放行。
+DROP_IP_CIDRS = (
+    "101.50.8.64/32",
+    "103.63.160.64/32",
+    "103.63.160.69/32",
+    "103.37.155.60/32",
+    "103.37.155.77/32",
+    "103.37.152.224/32",
+)
 MEITUAN_SUFFIX = ("meituan", "sankuai", "dianping", "qcloud")
 
 
@@ -118,7 +130,10 @@ def transform(text):
             continue  # 上游头部丢掉，稍后统一生成
 
         if section == "[Rule]":
-            if is_released_rule(line):
+            if s.startswith("IP-CIDR,") and s.split(",")[1].strip() in DROP_IP_CIDRS:
+                released.append(line)
+                out.append("# 已放行（美团网关 IP，拦了会伤正常流量）： " + line)
+            elif is_released_rule(line):
                 released.append(line)
                 out.append("# 已放行： " + line)
             else:
@@ -192,6 +207,8 @@ def self_check(text):
             problems.append("仍有生效的美团 HTTPDNS 拦截：%s" % s)
         if any(h in s.replace("\\", "") for h in DROP_SCRIPT_HOSTS):
             problems.append("仍有生效的 assistify 脚本：%s" % s[:90])
+        if s.startswith("IP-CIDR,") and s.split(",")[1].strip() in DROP_IP_CIDRS:
+            problems.append("仍有生效的美团网关 IP 拦截：%s" % s)
 
     m = re.search(r"^hostname\s*=\s*%APPEND%\s*(.+)$", text, re.M)
     got = [x.strip() for x in m.group(1).split(",")] if m else []
