@@ -1,53 +1,50 @@
 #!name=美团App 净化版（自用）
-#!desc=自动跟随 muktsoen/SurgeRules（当前 v12.67.403 / 2026-12-11 17:59:51（北京时间））：去广告与界面净化全保留，仅放行 httpdns*.meituan.com 与 mquic（避免启动卡顿），MITM 收窄到 5 个域
+#!desc=直接跟随 muktsoen/SurgeRules 的 MT.sgmodule（当前 v12.67.403 / 2026-12-11 17:59:51（北京时间）），去广告、清 AI 小团等逻辑与上游完全一致；仅额外放行美团 HTTPDNS 与美团/点评自有网段的 IP 拦截（修启动慢与评价页空白）
 #!author=上游 TG@ZenMoFiShi（muktsoen 转换）；本仓库自动改写
 #!homepage=https://github.com/muktsoen/SurgeRules
 # 自动生成，请勿手改 —— 改动请提到 meituan/sync.py
 
 [Rule]
-# ==== 本仓库追加：AI 小团 / 广告投送 ====
-DOMAIN,assistify.meituan.com,REJECT,extended-matching
-DOMAIN,mads.meituan.com,REJECT,extended-matching
 DOMAIN,shark-mt.meituan.com,REJECT,extended-matching
 DOMAIN,shark-default.meituan.com,REJECT,extended-matching
 DOMAIN,shark-dp.meituan.com,REJECT,extended-matching
 DOMAIN,shark-ps.meituan.com,REJECT,extended-matching
 DOMAIN,shark-wm.sankuai.com,REJECT,extended-matching
 DOMAIN,shark.dianping.com,REJECT,extended-matching
-# 已放行： DOMAIN-WILDCARD,mquic-*.meituan.com,REJECT,extended-matching
-# 已放行： DOMAIN,httpdnsmultiapi.meituan.com,REJECT,extended-matching
-# 已放行： DOMAIN,httpdnsmultiapivip.meituan.com,REJECT,extended-matching
-# 已放行： DOMAIN,httpdns.meituan.com,REJECT,extended-matching
-# 已放行： DOMAIN,httpdnsvip.meituan.com,REJECT,extended-matching
-# 已放行： DOMAIN,dnspod.meituan.httpdns.qcloud.com,REJECT,extended-matching
-# 已放行： DOMAIN,dnspod.meituan.httpdns.start.qcloud.com,REJECT,extended-matching
-# 已放行（美团网关 IP，拦了会伤正常流量）： IP-CIDR,202.90.108.13/32,REJECT,no-resolve
-# 已放行（美团网关 IP，拦了会伤正常流量）： IP-CIDR,202.90.110.46/32,REJECT,no-resolve
-# 已放行（美团网关 IP，拦了会伤正常流量）： IP-CIDR,202.90.108.69/32,REJECT,no-resolve
-# 已放行（美团网关 IP，拦了会伤正常流量）： IP-CIDR,202.90.110.45/32,REJECT,no-resolve
-# 已放行（美团网关 IP，拦了会伤正常流量）： IP-CIDR,202.90.108.68/32,REJECT,no-resolve
-# 已放行（美团网关 IP，拦了会伤正常流量）： IP-CIDR,202.90.110.48/32,REJECT,no-resolve
-# 已放行（美团网关 IP，拦了会伤正常流量）： IP-CIDR,202.90.108.67/32,REJECT,no-resolve
-# 已放行（美团网关 IP，拦了会伤正常流量）： IP-CIDR,202.90.110.36/32,REJECT,no-resolve
-# 已放行（美团网关 IP，拦了会伤正常流量）： IP-CIDR,202.90.108.54/32,REJECT,no-resolve
-# 已放行（美团网关 IP，拦了会伤正常流量）： IP-CIDR,202.90.108.55/32,REJECT,no-resolve
-# 已放行（美团网关 IP，拦了会伤正常流量）： IP-CIDR,203.76.217.51/32,REJECT,no-resolve
-# 已放行（美团网关 IP，拦了会伤正常流量）： IP-CIDR,203.76.217.53/32,REJECT,no-resolve
-# 已放行（美团网关 IP，拦了会伤正常流量）： IP-CIDR,203.76.217.241/32,REJECT,no-resolve
-# 已放行（美团网关 IP，拦了会伤正常流量）： IP-CIDR,203.76.217.243/32,REJECT,no-resolve
-# 已放行（美团网关 IP，拦了会伤正常流量）： IP-CIDR,103.202.146.30/32,REJECT,no-resolve
-# 已放行（美团网关 IP，拦了会伤正常流量）： IP-CIDR,103.202.146.49/32,REJECT,no-resolve
-# 已放行（美团网关 IP，拦了会伤正常流量）： IP-CIDR,101.50.8.64/32,REJECT,no-resolve
-# 已放行（美团网关 IP，拦了会伤正常流量）： IP-CIDR,103.63.160.64/32,REJECT,no-resolve
-# 已放行（美团网关 IP，拦了会伤正常流量）： IP-CIDR,103.63.160.69/32,REJECT,no-resolve
-# 已放行（美团网关 IP，拦了会伤正常流量）： IP-CIDR,103.37.155.77/32,REJECT,no-resolve
-# 已放行（美团网关 IP，拦了会伤正常流量）： IP-CIDR,103.37.155.60/32,REJECT,no-resolve
+DOMAIN-WILDCARD,mquic-*.meituan.com,REJECT,extended-matching
+# 已放行（美团 HTTPDNS）： DOMAIN,httpdnsmultiapi.meituan.com,REJECT,extended-matching
+# 已放行（美团 HTTPDNS）： DOMAIN,httpdnsmultiapivip.meituan.com,REJECT,extended-matching
+# 已放行（美团 HTTPDNS）： DOMAIN,httpdns.meituan.com,REJECT,extended-matching
+# 已放行（美团 HTTPDNS）： DOMAIN,httpdnsvip.meituan.com,REJECT,extended-matching
+# 已放行（美团 HTTPDNS）： DOMAIN,dnspod.meituan.httpdns.qcloud.com,REJECT,extended-matching
+# 已放行（美团 HTTPDNS）： DOMAIN,dnspod.meituan.httpdns.start.qcloud.com,REJECT,extended-matching
+# 已放行（美团/点评自有网段，按 IP 拦会伤正常请求）： IP-CIDR,202.90.108.13/32,REJECT,no-resolve
+# 已放行（美团/点评自有网段，按 IP 拦会伤正常请求）： IP-CIDR,202.90.110.46/32,REJECT,no-resolve
+# 已放行（美团/点评自有网段，按 IP 拦会伤正常请求）： IP-CIDR,202.90.108.69/32,REJECT,no-resolve
+# 已放行（美团/点评自有网段，按 IP 拦会伤正常请求）： IP-CIDR,202.90.110.45/32,REJECT,no-resolve
+# 已放行（美团/点评自有网段，按 IP 拦会伤正常请求）： IP-CIDR,202.90.108.68/32,REJECT,no-resolve
+# 已放行（美团/点评自有网段，按 IP 拦会伤正常请求）： IP-CIDR,202.90.110.48/32,REJECT,no-resolve
+# 已放行（美团/点评自有网段，按 IP 拦会伤正常请求）： IP-CIDR,202.90.108.67/32,REJECT,no-resolve
+# 已放行（美团/点评自有网段，按 IP 拦会伤正常请求）： IP-CIDR,202.90.110.36/32,REJECT,no-resolve
+# 已放行（美团/点评自有网段，按 IP 拦会伤正常请求）： IP-CIDR,202.90.108.54/32,REJECT,no-resolve
+# 已放行（美团/点评自有网段，按 IP 拦会伤正常请求）： IP-CIDR,202.90.108.55/32,REJECT,no-resolve
+# 已放行（美团/点评自有网段，按 IP 拦会伤正常请求）： IP-CIDR,203.76.217.51/32,REJECT,no-resolve
+# 已放行（美团/点评自有网段，按 IP 拦会伤正常请求）： IP-CIDR,203.76.217.53/32,REJECT,no-resolve
+# 已放行（美团/点评自有网段，按 IP 拦会伤正常请求）： IP-CIDR,203.76.217.241/32,REJECT,no-resolve
+# 已放行（美团/点评自有网段，按 IP 拦会伤正常请求）： IP-CIDR,203.76.217.243/32,REJECT,no-resolve
+# 已放行（美团/点评自有网段，按 IP 拦会伤正常请求）： IP-CIDR,103.202.146.30/32,REJECT,no-resolve
+# 已放行（美团/点评自有网段，按 IP 拦会伤正常请求）： IP-CIDR,103.202.146.49/32,REJECT,no-resolve
+# 已放行（美团/点评自有网段，按 IP 拦会伤正常请求）： IP-CIDR,101.50.8.64/32,REJECT,no-resolve
+# 已放行（美团/点评自有网段，按 IP 拦会伤正常请求）： IP-CIDR,103.63.160.64/32,REJECT,no-resolve
+# 已放行（美团/点评自有网段，按 IP 拦会伤正常请求）： IP-CIDR,103.63.160.69/32,REJECT,no-resolve
+# 已放行（美团/点评自有网段，按 IP 拦会伤正常请求）： IP-CIDR,103.37.155.77/32,REJECT,no-resolve
+# 已放行（美团/点评自有网段，按 IP 拦会伤正常请求）： IP-CIDR,103.37.155.60/32,REJECT,no-resolve
 IP-CIDR,111.230.0.200/32,REJECT,no-resolve
 IP-CIDR,139.9.47.231/32,REJECT,no-resolve
 IP-CIDR,121.37.4.167/32,REJECT,no-resolve
 IP-CIDR,119.29.126.219/32,REJECT,no-resolve
 IP-CIDR,106.55.217.56/32,REJECT,no-resolve
-# 已放行（美团网关 IP，拦了会伤正常流量）： IP-CIDR,103.37.152.224/32,REJECT,no-resolve
+# 已放行（美团/点评自有网段，按 IP 拦会伤正常请求）： IP-CIDR,103.37.152.224/32,REJECT,no-resolve
 IP-CIDR,119.29.48.215/32,REJECT,no-resolve
 IP-CIDR,42.193.128.160/32,REJECT,no-resolve
 IP-CIDR6,2405:1480:3000:303b::303b/128,REJECT,no-resolve
@@ -56,17 +53,17 @@ IP-CIDR6,2405:1480:1000:4::15/128,REJECT,no-resolve
 IP-CIDR6,2402:4e00:40:40::2:373/128,REJECT,no-resolve
 
 [Script]
-MT-1 = type=http-response,pattern=^https?://apimobile\.meituan\.com/aggroup/indexTab,script-path=https://raw.githubusercontent.com/ZenmoFeiShi/Qx/refs/heads/main/MT.js,requires-body=true,script-update-interval=86400
-MT-2 = type=http-response,pattern=^https?://feedguess\.meituan\.com/lycoris/scene/(gwc_feed1_2265|personalcenter_2154)(\?|$),script-path=https://raw.githubusercontent.com/ZenmoFeiShi/Qx/refs/heads/main/MT.js,requires-body=true,script-update-interval=86400
-MT-3 = type=http-response,pattern=^https?://mt-personalcenter\.meituan\.com/usercenter/display,script-path=https://raw.githubusercontent.com/ZenmoFeiShi/Qx/refs/heads/main/MT.js,requires-body=true,script-update-interval=86400
-MT-4 = type=http-response,pattern=^https?://apimobile\.meituan\.com/group/v1/deal/searchpage/defaultword,script-path=https://raw.githubusercontent.com/ZenmoFeiShi/Qx/refs/heads/main/MT.js,requires-body=true,script-update-interval=86400
-MT-5 = type=http-response,pattern=^https?://apimobile\.meituan\.com/group/v1/deal/searchpage/hotword/city/divide/hotrecommend/,script-path=https://raw.githubusercontent.com/ZenmoFeiShi/Qx/refs/heads/main/MT.js,requires-body=true,script-update-interval=86400
-# 已停用（会拖慢启动）： MT-6 = type=http-response,pattern=^https?://assistify\.meituan\.com/assistant/getAppClientHornConfig,script-path=https://raw.githubusercontent.com/ZenmoFeiShi/Qx/refs/heads/main/MT.js,requires-body=true
-MT-7 = type=http-response,pattern=^https?://mop\.meituan\.com/mop/entry/shoppingCartEntry,script-path=https://raw.githubusercontent.com/ZenmoFeiShi/Qx/refs/heads/main/MT.js,requires-body=true,script-update-interval=86400
-MT-8 = type=http-response,pattern=^https?://mop\.meituan\.com/api/entryModule/startupPicture,script-path=https://raw.githubusercontent.com/ZenmoFeiShi/Qx/refs/heads/main/MT.js,requires-body=true,script-update-interval=86400
+MT-1 = type=http-response,pattern=^https?://apimobile\.meituan\.com/aggroup/indexTab,script-path=https://raw.githubusercontent.com/ZenmoFeiShi/Qx/refs/heads/main/MT.js,requires-body=true
+MT-2 = type=http-response,pattern=^https?://feedguess\.meituan\.com/lycoris/scene/(gwc_feed1_2265|personalcenter_2154)(\?|$),script-path=https://raw.githubusercontent.com/ZenmoFeiShi/Qx/refs/heads/main/MT.js,requires-body=true
+MT-3 = type=http-response,pattern=^https?://mt-personalcenter\.meituan\.com/usercenter/display,script-path=https://raw.githubusercontent.com/ZenmoFeiShi/Qx/refs/heads/main/MT.js,requires-body=true
+MT-4 = type=http-response,pattern=^https?://apimobile\.meituan\.com/group/v1/deal/searchpage/defaultword,script-path=https://raw.githubusercontent.com/ZenmoFeiShi/Qx/refs/heads/main/MT.js,requires-body=true
+MT-5 = type=http-response,pattern=^https?://apimobile\.meituan\.com/group/v1/deal/searchpage/hotword/city/divide/hotrecommend/,script-path=https://raw.githubusercontent.com/ZenmoFeiShi/Qx/refs/heads/main/MT.js,requires-body=true
+MT-6 = type=http-response,pattern=^https?://assistify\.meituan\.com/assistant/getAppClientHornConfig,script-path=https://raw.githubusercontent.com/ZenmoFeiShi/Qx/refs/heads/main/MT.js,requires-body=true
+MT-7 = type=http-response,pattern=^https?://mop\.meituan\.com/mop/entry/shoppingCartEntry,script-path=https://raw.githubusercontent.com/ZenmoFeiShi/Qx/refs/heads/main/MT.js,requires-body=true
+MT-8 = type=http-response,pattern=^https?://mop\.meituan\.com/api/entryModule/startupPicture,script-path=https://raw.githubusercontent.com/ZenmoFeiShi/Qx/refs/heads/main/MT.js,requires-body=true
 
 [MITM]
-hostname = %APPEND% apimobile.meituan.com, feedguess.meituan.com, mop.meituan.com, mt-personalcenter.meituan.com
+hostname = %APPEND% apimobile.meituan.com, feedguess.meituan.com, mop.meituan.com, mt-personalcenter.meituan.com, assistify.meituan.com
 
 # 转换告警：以下 Qx 行未能自动转换，请人工检查
 # 未转换：^https?:\/\/(httpdns|httpdnsvip|httpdnsmultiapi|httpdnsmultiapivip)\.meituan\.com\/ url reject
