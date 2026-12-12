@@ -44,6 +44,15 @@ DROP_SCRIPT_HOSTS = ("assistify.meituan.com",)
 # 既跑广告也跑正常接口，App 用 HTTPDNS 拿到 IP 后会「按 IP 直连」，
 # 按 IP 拦会直接把正常请求打死（日志实证：评价页打开瞬间，
 # 8 条 TCP 202.90.110.46/202.90.108.13:443 全被 REJECT）。
+# 本仓库额外加的拦截（上游没有）：
+#   assistify = AI 小团/Horn 配置，直接 REJECT 而不是 MITM（MITM 会握手后空挂 20+ 秒），
+#               REJECT 是立刻 RST，App 走兜底，不给它 AI 技能位
+#   mads      = 美团广告投送服务（约 6KB/次），首页/外卖的推荐位广告都由它下发
+EXTRA_RULES = (
+    "DOMAIN,assistify.meituan.com,REJECT,extended-matching",
+    "DOMAIN,mads.meituan.com,REJECT,extended-matching",
+)
+
 MEITUAN_IP_PREFIXES = (
     "202.90.",       # 点评主网段（m.dianping.com → 202.90.108.5/110.13）
     "203.76.217.",   # 同上，上海联通
@@ -128,6 +137,9 @@ def transform(text):
                 header_done = True
             section = s
             out.append(s)
+            if s == "[Rule]":
+                out.append("# ==== 本仓库追加：AI 小团 / 广告投送 ====")
+                out.extend(EXTRA_RULES)
             continue
 
         if section is None:
@@ -200,16 +212,18 @@ def self_check(text):
     """
     problems = []
     in_rule = False
+    in_script = False
     for raw in text.splitlines():
         s = raw.strip()
         if s.startswith("[") and s.endswith("]"):
             in_rule = s == "[Rule]"
+            in_script = s == "[Script]"
             continue
         if not s or s.startswith("#"):
             continue
         if in_rule and is_released_rule(s):
             problems.append("仍有生效的美团 HTTPDNS 拦截：%s" % s)
-        if any(h in s.replace("\\", "") for h in DROP_SCRIPT_HOSTS):
+        if in_script and any(h in s.replace("\\", "") for h in DROP_SCRIPT_HOSTS):
             problems.append("仍有生效的 assistify 脚本：%s" % s[:90])
         if s.startswith("IP-CIDR,") and s.split(",")[1].strip().startswith(MEITUAN_IP_PREFIXES):
             problems.append("仍有生效的美团网关 IP 拦截：%s" % s)
@@ -218,6 +232,10 @@ def self_check(text):
     got = [x.strip() for x in m.group(1).split(",")] if m else []
     if got != MITM_HOSTS:
         problems.append("MITM 名单与预期不一致：%s" % got)
+
+    for r in EXTRA_RULES:
+        if r not in text:
+            problems.append("缺少本仓库追加规则：%s" % r)
 
     for sec in ("[Rule]", "[Script]", "[MITM]"):
         if sec not in text:

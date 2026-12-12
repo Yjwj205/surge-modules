@@ -3,7 +3,7 @@
   "upstream_name": "美团App 12.67.403",
   "upstream_version": "12.67.403",
   "upstream_updated": "2026-12-11 17:59:51（北京时间）",
-  "synced_at": "2026-12-12 05:42:42",
+  "synced_at": "2026-12-12 05:48:03",
   "released_rules": [
     "DOMAIN-WILDCARD,mquic-*.meituan.com,REJECT,extended-matching",
     "DOMAIN,httpdnsmultiapi.meituan.com,REJECT,extended-matching",
@@ -37,5 +37,5 @@
     "MT-6 = type=http-response,pattern=^https?://assistify\\.meituan\\.com/assistant/getAppClientHornConfig,script-path=https://raw.githubusercontent.com/ZenmoFeiShi/Qx/refs/heads/main/MT.js,requires-body=true"
   ],
   "scripts_patched": 7,
-  "module_lines": 70
+  "module_lines": 73
 }

@@ -5,6 +5,9 @@
 # 自动生成，请勿手改 —— 改动请提到 meituan/sync.py
 
 [Rule]
+# ==== 本仓库追加：AI 小团 / 广告投送 ====
+DOMAIN,assistify.meituan.com,REJECT,extended-matching
+DOMAIN,mads.meituan.com,REJECT,extended-matching
 DOMAIN,shark-mt.meituan.com,REJECT,extended-matching
 DOMAIN,shark-default.meituan.com,REJECT,extended-matching
 DOMAIN,shark-dp.meituan.com,REJECT,extended-matching

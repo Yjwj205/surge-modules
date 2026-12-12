@@ -25,6 +25,8 @@ Surge 里模块是按 URL 追踪的，所以上游版本号变了也不用重新
 | 23 条美团/点评自有网段的 `IP-CIDR … REJECT` | 拦截 | 放行 | `202.90.*`、`203.76.217.*`、`103.202.146.*`（上海联通 AS17621，点评主网段，`m.dianping.com → 202.90.108.5`）、`101.50.8.*`、`103.63.160.*`、`103.37.15*`（美团网关）既跑广告也跑正常接口；App 拿 HTTPDNS 的 IP 后**按 IP 直连**，按 IP 拦会打死正常请求（实证：评价页打开瞬间 8 条 `TCP 202.90.110.46/202.90.108.13:443` 全被 REJECT，评论一片空白）。仍保留 7 条云上广告 IP + 4 条 IPv6 |
 | `[MITM]` hostname | 7 个域（含 httpdns） | 4 个域 | httpdns 本来就被拦，留在 MITM 里只是白解密 |
 | `MT-6`（assistify 的 Horn 配置） | 启用 | 停用 | 该域 MITM 后客户端握手完就挂 20+ 秒（`MITM failed … certificate pinning`），整场启动一起卡住；省的是「AI 技能位」这种小东西，不值 |
+| `assistify.meituan.com` | 无 | **REJECT** | 不让它拿 Horn 配置，AI 小团/技能位就不下发；REJECT 是立刻 RST，不像 MITM 那样空挂 20 秒 |
+| `mads.meituan.com` | 放行 | **REJECT** | 美团广告投送服务，首页/外卖的推荐位广告由它下发（约 6KB/次）。若发现券或推荐位异常，把 `EXTRA_RULES` 里这行删掉再同步 |
 
 另外给 8 条脚本补了 `script-update-interval=86400`。
 
