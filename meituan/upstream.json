@@ -2,8 +2,8 @@
   "upstream_url": "https://raw.githubusercontent.com/muktsoen/SurgeRules/main/MT.sgmodule",
   "upstream_name": "美团App 12.67.403",
   "upstream_version": "12.67.403",
-  "upstream_updated": "2026-12-15 22:55:22（北京时间）",
-  "synced_at": "2026-12-16 08:48:27",
+  "upstream_updated": "2026-12-16 17:08:04（北京时间）",
+  "synced_at": "2026-12-16 21:21:49",
   "released_httpdns": [
     "DOMAIN,httpdnsmultiapi.meituan.com,REJECT,extended-matching",
     "DOMAIN,httpdnsmultiapivip.meituan.com,REJECT,extended-matching",
