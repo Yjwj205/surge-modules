@@ -1,5 +1,5 @@
 #!name=美团App 净化版（自用）
-#!desc=直接跟随 muktsoen/SurgeRules 的 MT.sgmodule（当前 v12.67.403 / 2026-12-19 07:24:53（北京时间）），去广告、清 AI 小团等逻辑与上游完全一致；仅额外放行美团 HTTPDNS 与美团/点评自有网段的 IP 拦截（修启动慢与评价页空白）
+#!desc=直接跟随 muktsoen/SurgeRules 的 MT.sgmodule（当前 v12.67.403 / 2026-12-20 06:50:41（北京时间）），去广告、清 AI 小团等逻辑与上游完全一致；仅额外放行美团 HTTPDNS 与美团/点评自有网段的 IP 拦截（修启动慢与评价页空白）
 #!author=上游 TG@ZenMoFiShi（muktsoen 转换）；本仓库自动改写
 #!homepage=https://github.com/muktsoen/SurgeRules
 # 自动生成，请勿手改 —— 改动请提到 meituan/sync.py
