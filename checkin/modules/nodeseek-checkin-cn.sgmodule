@@ -1,0 +1,19 @@
+#!name=NodeSeek 签到增强版（中文参数）
+#!desc=NodeSeek 论坛每日自动签到，含 Cookie 过期提醒与本地通知。开启抓取开关后访问个人主页即可抓取 Cookie。策略组页有「NodeSeek 签到」信息面板，点右上角刷新即可手动签到一次。抓取开关支持配套 Scripting 小组件运行时切换（ns_capture_switch）。可用请求节点指定签到请求走哪个策略组/策略。本分支为参数名中文化版，功能与英文版完全一致，脚本共用。
+#!author=Roddy-D (Loon 版) / 转 Surge: Yjwj205
+#!homepage=https://github.com/Roddy-D/Loon_plugins
+#!icon=https://raw.githubusercontent.com/Roddy-D/Loon_plugins/refs/heads/main/icon/nscheckin.png
+#!category=签到
+#!arguments=定时表达式:1 0 * * *,抓取Cookie:true,手动Cookie:none,随机奖励:false,请求节点:none,自动消失:false
+#!arguments-desc=参数说明（按参数顺序）\n\n① [定时表达式] 5 段 cron（分 时 日 月 周）；默认 1 0 * * *，即每天 00:01\n② [抓取Cookie] 抓取开关：true 开启 / false 关闭；开启后打开 NodeSeek 并登录，触发一次个人主页即自动抓取\n③ [手动Cookie] 手动粘贴 Cookie；填 none 则使用自动抓取并保存在本地的那份\n④ [随机奖励] 随机奖励模式：true 开启 / false 普通签到\n⑤ [请求节点] 签到请求走的策略：填 Surge 里已有的策略组或策略名（如 自建合集 / 兜底组 / DIRECT），填 none 或留空则跟随规则；签到偶发超时/被 Cloudflare 拦时，可固定到某个节点排查\n⑥ [自动消失] 通知自动消失：true 约 10 秒后消失 / false 常驻通知中心（Surge 内置时长，不可调）
+
+[Script]
+NodeSeek-CookieCapture = type=http-request, pattern=^https:\/\/www\.nodeseek\.com\/api\/account\/getInfo\/, script-path=https://raw.githubusercontent.com/Yjwj205/surge-modules/main/checkin/scripts/nscheckin.js?v=20261211, argument="ENABLE_CAPTURE={{{抓取Cookie}}}&autoDismiss={{{自动消失}}}", requires-body=0, max-size=0, engine=jsc
+NodeSeek-Checkin = type=cron, cronexp="{{{定时表达式}}}", script-path=https://raw.githubusercontent.com/Yjwj205/surge-modules/main/checkin/scripts/nscheckin.js?v=20261211, argument="NS_COOKIE={{{手动Cookie}}}&RANDOM_REWARD={{{随机奖励}}}&requestNode={{{请求节点}}}&autoDismiss={{{自动消失}}}", timeout=120, wake-system=1, engine=jsc
+NodeSeek-CheckinManual = type=generic, script-path=https://raw.githubusercontent.com/Yjwj205/surge-modules/main/checkin/scripts/nscheckin.js?v=20261211, argument="NS_COOKIE={{{手动Cookie}}}&RANDOM_REWARD={{{随机奖励}}}&requestNode={{{请求节点}}}&autoDismiss={{{自动消失}}}", timeout=120, engine=jsc
+
+[Panel]
+NS-Checkin = title="⛩️ NodeSeek 签到", content="点右上角刷新，立即签到一次 🍀", icon=checkmark.seal.fill, icon-color=#34D399, script-name=NodeSeek-CheckinManual
+
+[MITM]
+hostname = %APPEND% www.nodeseek.com
