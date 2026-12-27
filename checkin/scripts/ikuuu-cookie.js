@@ -47,7 +47,7 @@ try {
     return o;
   }
   var args = parseArgs(typeof $argument !== "undefined" ? $argument : "");
-  var notifyEnabled = String(args.notify).toLowerCase() !== "false";
+  var notifyEnabled = !["false", "0", "off", "no"].includes(String(args.notify).trim().toLowerCase());
   // Surge 的 auto-dismiss 是布尔开关（官方固定约 10 秒后消失，不支持自定义秒数）
   // true = 通知自动消失；false = 常驻通知中心。需要 Surge iOS 5.11.0+ / Mac 5.7.0+
   var autoDismiss = false;

@@ -55,12 +55,12 @@ if (typeof $argument !== "undefined" && $argument) {
         checkinCookie = arg.NS_COOKIE || arg.cookie || "";
         const captureVal = arg.ENABLE_CAPTURE !== undefined ? arg.ENABLE_CAPTURE : arg.capture;
         if (captureVal !== undefined) {
-            enableCapture = (captureVal === true || String(captureVal).toLowerCase() === "true");
+            enableCapture = (captureVal === true || ["true", "1", "on"].includes(String(captureVal).toLowerCase()));
         }
 
         const randomVal = arg.RANDOM_REWARD !== undefined ? arg.RANDOM_REWARD : arg.random;
         if (randomVal !== undefined) {
-            useRandomReward = (randomVal === true || String(randomVal).toLowerCase() === "true");
+            useRandomReward = (randomVal === true || ["true", "1", "on"].includes(String(randomVal).toLowerCase()));
         }
 
         // 请求节点：兼容 requestNode / policy / node 三种写法
