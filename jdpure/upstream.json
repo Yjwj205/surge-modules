@@ -1,17 +1,17 @@
 {
-  "last_sync": "2026-12-30 17:09:25 UTC",
+  "last_sync": "2026-12-30 23:47:07 UTC",
   "upstream_repo": "Hey-sayiwanna/Surge-Modules",
   "upstream_url": "https://raw.githubusercontent.com/Hey-sayiwanna/Surge-Modules/main/JDPure.sgmodule",
-  "upstream_commit": "c70592b9fff99b71144ad27feb4e0cdb1ddbf3ac",
-  "upstream_commit_time": "2026-12-30T23:35:06+08:00",
-  "upstream_version": "27",
-  "upstream_date": "2026-12-30",
-  "upstream_sha256": "13637ae5de8d4f65101b169684f3f833d1814722a0af1f3e7200e4338c44fd4a",
+  "upstream_commit": "3a2db22e08e5d15a87180b59689ecc81981f771c",
+  "upstream_commit_time": "2026-12-31T01:47:00+08:00",
+  "upstream_version": "30",
+  "upstream_date": "2026-12-31",
+  "upstream_sha256": "5f5ee988dd90f74ff08654f9411753947a5b6e6d737864a8a0afba92c7f2e60a",
   "mirror_url": "https://raw.githubusercontent.com/Yjwj205/surge-modules/main/jdpure/JDPure.sgmodule",
   "scripts": {
-    "JDPure.v28.js": {
-      "source": "https://raw.githubusercontent.com/Hey-sayiwanna/Surge-Modules/main/JD/JDPure.v28.js",
-      "sha256": "6e1dece3412eb2f79ac12d54a52102cab177782aa2690fc5853013ed836ece00"
+    "JDPure.v31.js": {
+      "source": "https://raw.githubusercontent.com/Hey-sayiwanna/Surge-Modules/main/JD/JDPure.v31.js",
+      "sha256": "92a7cf57540299cee15db563a5550db1a3f1e4b4ea25145252c687da6e109cae"
     }
   }
 }
